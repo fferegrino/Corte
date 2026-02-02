@@ -27,8 +27,8 @@ struct BillingItemFormView: View {
         NavigationStack {
             Form {
                 if !isEditing {
-                    Section("Type") {
-                        Picker("Kind", selection: $itemType) {
+                    Section(L10n.string("section.type")) {
+                        Picker(L10n.string("form.kind"), selection: $itemType) {
                             ForEach(BillingItemType.allCases) { type in
                                 Label(type.displayName, systemImage: type.systemImage)
                                     .tag(type)
@@ -38,57 +38,57 @@ struct BillingItemFormView: View {
                     }
                 }
 
-                Section("Details") {
-                    TextField("Name", text: $name)
-                        .accessibilityLabel("Item name")
-                    Picker("Category", selection: $category) {
+                Section(L10n.string("section.details")) {
+                    TextField(L10n.string("form.name"), text: $name)
+                        .accessibilityLabel(L10n.string("form.name.a11y"))
+                    Picker(L10n.string("form.category"), selection: $category) {
                         ForEach(BillingCategory.allCases) { cat in
-                            Text(cat.rawValue).tag(cat.rawValue)
+                            Text(cat.localizedName).tag(cat.rawValue)
                         }
                     }
-                    .accessibilityLabel("Category")
+                    .accessibilityLabel(L10n.string("form.category"))
 
                     HStack {
-                        Text("Color")
+                        Text(L10n.string("form.color"))
                         Spacer()
                         ColorPalettePicker(selection: $colorHex)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Color")
+                    .accessibilityLabel(L10n.string("form.color"))
 
-                    Picker("Charge day", selection: $chargeDayOfMonth) {
+                    Picker(L10n.string("form.chargeDay"), selection: $chargeDayOfMonth) {
                         ForEach(1...31, id: \.self) { day in
                             Text("\(day)").tag(day)
                         }
                     }
-                    .accessibilityLabel("Charge day of month")
+                    .accessibilityLabel(L10n.string("form.chargeDay.a11y"))
                 }
 
                 if itemType == .creditCard {
-                    Section("Credit card") {
-                        Picker("Cutoff day", selection: $cutoffDayOfMonth) {
+                    Section(L10n.string("section.creditCard")) {
+                        Picker(L10n.string("form.cutoffDay"), selection: $cutoffDayOfMonth) {
                             ForEach(1...31, id: \.self) { day in
                                 Text("\(day)").tag(day)
                             }
                         }
-                        .accessibilityLabel("Billing cycle cutoff day")
-                        Picker("Payment due day", selection: $paymentDeadlineDayOfMonth) {
+                        .accessibilityLabel(L10n.string("form.cutoffDay.a11y"))
+                        Picker(L10n.string("form.paymentDueDay"), selection: $paymentDeadlineDayOfMonth) {
                             ForEach(1...31, id: \.self) { day in
                                 Text("\(day)").tag(day)
                             }
                         }
-                        .accessibilityLabel("Payment deadline day")
+                        .accessibilityLabel(L10n.string("form.paymentDueDay.a11y"))
                     }
                 }
             }
-            .navigationTitle(isEditing ? "Edit Item" : "New Item")
+            .navigationTitle(isEditing ? L10n.string("form.editTitle") : L10n.string("form.newTitle"))
             .onAppear { loadFromItem() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(L10n.string("cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
+                    Button(L10n.string("save")) { save() }
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
@@ -160,7 +160,7 @@ struct ColorPalettePicker: View {
                     }
                     .onTapGesture { selection = entry.hex }
                     .accessibilityAddTraits(selection == entry.hex ? [.isButton, .isSelected] : .isButton)
-                    .accessibilityLabel(entry.name)
+                    .accessibilityLabel(L10n.string(String.LocalizationValue(entry.key)))
             }
         }
     }

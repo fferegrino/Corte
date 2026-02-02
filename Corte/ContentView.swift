@@ -25,14 +25,14 @@ struct ContentView: View {
                 } else {
                     List {
                         if !upcomingEvents.isEmpty {
-                            Section("Upcoming") {
+                            Section(L10n.string("section.upcoming")) {
                                 ForEach(upcomingEvents) { event in
                                     UpcomingEventRowView(event: event)
                                 }
                             }
                         }
 
-                        Section("All items") {
+                        Section(L10n.string("section.allItems")) {
                             ForEach(items, id: \.persistentModelID) { item in
                                 NavigationLink {
                                     BillingItemFormView(item: item)
@@ -44,30 +44,30 @@ struct ContentView: View {
                             .onDelete(perform: deleteItems)
                         }
                     }
-                    .accessibilityLabel("Billing items list")
+                    .accessibilityLabel(L10n.string("billing.list.a11y"))
                 }
             }
-            .navigationTitle("Billing")
+            .navigationTitle(L10n.string("billing.title"))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     EditButton()
                         .disabled(items.isEmpty)
-                        .accessibilityLabel("Edit list")
+                        .accessibilityLabel(L10n.string("editList"))
                 }
                 ToolbarItem {
                     Button {
                         showingAddSheet = true
                     } label: {
-                        Label("Add Item", systemImage: "plus")
+                        Label(L10n.string("addItem"), systemImage: "plus")
                     }
-                    .accessibilityLabel("Add billing item")
+                    .accessibilityLabel(L10n.string("addItem.a11y"))
                 }
             }
             .sheet(isPresented: $showingAddSheet) {
                 BillingItemFormView(item: nil)
             }
         } detail: {
-            Text("Select an item")
+            Text(L10n.string("selectItem"))
                 .foregroundStyle(.secondary)
         }
     }
@@ -88,11 +88,11 @@ struct EmptyBillingStateView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("No Billing Items", systemImage: "creditcard.and.123")
+            Label(L10n.string("empty.title"), systemImage: "creditcard.and.123")
         } description: {
-            Text("Add credit cards and subscriptions to track charge days, cutoffs, and payment deadlines.")
+            Text(L10n.string("empty.description"))
         } actions: {
-            Button("Add Item", action: onAdd)
+            Button(L10n.string("addItem"), action: onAdd)
                 .buttonStyle(.borderedProminent)
         }
     }
@@ -109,7 +109,7 @@ struct UpcomingEventRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(event.itemName)
                     .font(.subheadline.weight(.medium))
-                Text(event.kind.rawValue)
+                Text(event.kind.localizedLabel)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -119,7 +119,7 @@ struct UpcomingEventRowView: View {
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(event.itemName), \(event.kind.rawValue), \(event.date.formatted(date: .abbreviated, time: .omitted))")
+        .accessibilityLabel("\(event.itemName), \(event.kind.localizedLabel), \(event.date.formatted(date: .abbreviated, time: .omitted))")
     }
 }
 

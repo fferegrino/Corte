@@ -1,0 +1,68 @@
+/* Billing */
+"billing.title" = "Billing";
+"billing.list.a11y" = "Billing items list";
+"section.upcoming" = "Upcoming";
+"section.allItems" = "All items";
+"section.type" = "Type";
+"section.details" = "Details";
+"section.creditCard" = "Credit card";
+
+/* Actions */
+"addItem" = "Add Item";
+"addItem.a11y" = "Add billing item";
+"editList" = "Edit list";
+"selectItem" = "Select an item";
+"cancel" = "Cancel";
+"save" = "Save";
+
+/* Empty state */
+"empty.title" = "No Billing Items";
+"empty.description" = "Add credit cards and subscriptions to track charge days, cutoffs, and payment deadlines.";
+
+/* Form */
+"form.kind" = "Kind";
+"form.name" = "Name";
+"form.name.a11y" = "Item name";
+"form.category" = "Category";
+"form.color" = "Color";
+"form.chargeDay" = "Charge day";
+"form.chargeDay.a11y" = "Charge day of month";
+"form.cutoffDay" = "Cutoff day";
+"form.cutoffDay.a11y" = "Billing cycle cutoff day";
+"form.paymentDueDay" = "Payment due day";
+"form.paymentDueDay.a11y" = "Payment deadline day";
+"form.editTitle" = "Edit Item";
+"form.newTitle" = "New Item";
+
+/* Item types */
+"type.creditCard" = "Credit Card";
+"type.subscription" = "Subscription";
+
+/* Categories */
+"category.streaming" = "Streaming";
+"category.membership" = "Membership";
+"category.creditCard" = "Credit Card";
+"category.utilities" = "Utilities";
+"category.other" = "Other";
+
+/* Event kinds */
+"event.charge" = "Charge";
+"event.cutoff" = "Cutoff";
+"event.paymentDue" = "Payment due";
+
+/* Summary (next due) */
+"summary.chargeDay" = "Charge day %d";
+"summary.cutoff" = "Cutoff %d";
+"summary.due" = "Due %d";
+
+/* Color names */
+"color.red" = "Red";
+"color.orange" = "Orange";
+"color.amber" = "Amber";
+"color.green" = "Green";
+"color.teal" = "Teal";
+"color.blue" = "Blue";
+"color.purple" = "Purple";
+"color.pink" = "Pink";
+"color.slate" = "Slate";
+"color.gray" = "Gray";

@@ -1,0 +1,68 @@
+/* Billing - Español (Latinoamérica) */
+"billing.title" = "Facturación";
+"billing.list.a11y" = "Lista de facturación";
+"section.upcoming" = "Próximos";
+"section.allItems" = "Todos los elementos";
+"section.type" = "Tipo";
+"section.details" = "Detalles";
+"section.creditCard" = "Tarjeta de crédito";
+
+/* Actions */
+"addItem" = "Agregar";
+"addItem.a11y" = "Agregar elemento de facturación";
+"editList" = "Editar lista";
+"selectItem" = "Selecciona un elemento";
+"cancel" = "Cancelar";
+"save" = "Guardar";
+
+/* Empty state */
+"empty.title" = "Sin elementos de facturación";
+"empty.description" = "Agrega tarjetas de crédito y suscripciones para llevar el control de días de cargo, cortes y fechas de pago.";
+
+/* Form */
+"form.kind" = "Tipo";
+"form.name" = "Nombre";
+"form.name.a11y" = "Nombre del elemento";
+"form.category" = "Categoría";
+"form.color" = "Color";
+"form.chargeDay" = "Día de cargo";
+"form.chargeDay.a11y" = "Día del mes de cargo";
+"form.cutoffDay" = "Día de corte";
+"form.cutoffDay.a11y" = "Día de corte del ciclo";
+"form.paymentDueDay" = "Día de pago";
+"form.paymentDueDay.a11y" = "Día límite de pago";
+"form.editTitle" = "Editar elemento";
+"form.newTitle" = "Nuevo elemento";
+
+/* Item types */
+"type.creditCard" = "Tarjeta de crédito";
+"type.subscription" = "Suscripción";
+
+/* Categories */
+"category.streaming" = "Streaming";
+"category.membership" = "Membresía";
+"category.creditCard" = "Tarjeta de crédito";
+"category.utilities" = "Servicios";
+"category.other" = "Otro";
+
+/* Event kinds */
+"event.charge" = "Cargo";
+"event.cutoff" = "Corte";
+"event.paymentDue" = "Pago";
+
+/* Summary (next due) */
+"summary.chargeDay" = "Día de cargo %d";
+"summary.cutoff" = "Corte %d";
+"summary.due" = "Vence %d";
+
+/* Color names */
+"color.red" = "Rojo";
+"color.orange" = "Naranja";
+"color.amber" = "Ámbar";
+"color.green" = "Verde";
+"color.teal" = "Verde azulado";
+"color.blue" = "Azul";
+"color.purple" = "Morado";
+"color.pink" = "Rosa";
+"color.slate" = "Pizarra";
+"color.gray" = "Gris";

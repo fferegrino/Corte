@@ -37,6 +37,14 @@ enum BillingEventKind: String {
     case charge = "Charge"
     case cutoff = "Cutoff"
     case paymentDue = "Payment due"
+
+    var localizedLabel: String {
+        switch self {
+        case .charge: return L10n.string("event.charge")
+        case .cutoff: return L10n.string("event.cutoff")
+        case .paymentDue: return L10n.string("event.paymentDue")
+        }
+    }
 }
 
 struct BillingEvent: Identifiable {

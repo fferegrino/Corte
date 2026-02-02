@@ -17,8 +17,8 @@ enum BillingItemType: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .creditCard: return "Credit Card"
-        case .subscription: return "Subscription"
+        case .creditCard: return L10n.string("type.creditCard")
+        case .subscription: return L10n.string("type.subscription")
         }
     }
 
@@ -38,6 +38,16 @@ enum BillingCategory: String, CaseIterable, Identifiable {
     case other = "Other"
 
     var id: String { rawValue }
+
+    var localizedName: String {
+        switch self {
+        case .streaming: return L10n.string("category.streaming")
+        case .membership: return L10n.string("category.membership")
+        case .creditCard: return L10n.string("category.creditCard")
+        case .utilities: return L10n.string("category.utilities")
+        case .other: return L10n.string("category.other")
+        }
+    }
 }
 
 @Model
@@ -85,10 +95,10 @@ final class BillingItem {
     var nextDueSummary: String {
         if isCreditCard, cutoffDayOfMonth > 0 || paymentDeadlineDayOfMonth > 0 {
             var parts: [String] = []
-            if cutoffDayOfMonth > 0 { parts.append("Cutoff \(cutoffDayOfMonth)") }
-            if paymentDeadlineDayOfMonth > 0 { parts.append("Due \(paymentDeadlineDayOfMonth)") }
+            if cutoffDayOfMonth > 0 { parts.append(L10n.format("summary.cutoff", cutoffDayOfMonth)) }
+            if paymentDeadlineDayOfMonth > 0 { parts.append(L10n.format("summary.due", paymentDeadlineDayOfMonth)) }
             return parts.joined(separator: ", ")
         }
-        return "Charge day \(chargeDayOfMonth)"
+        return L10n.format("summary.chargeDay", chargeDayOfMonth)
     }
 }

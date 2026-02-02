@@ -39,7 +39,7 @@ struct ContentView: View {
                                 } label: {
                                     BillingItemRowView(item: item)
                                 }
-                                .accessibilityLabel("\(item.name), \(item.category), \(item.nextDueSummary)")
+                                .accessibilityLabel("\(item.name), \(item.category), \(item.nextDueSummary), \(L10n.string("daysToGo")) \(item.daysToGoDisplayText)")
                             }
                             .onDelete(perform: deleteItems)
                         }
@@ -143,6 +143,14 @@ struct BillingItemRowView: View {
                     .foregroundStyle(.tertiary)
             }
             Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(L10n.string("daysToGo"))
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                Text(item.daysToGoDisplayText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Image(systemName: item.type.systemImage)
                 .foregroundStyle(.secondary)
         }

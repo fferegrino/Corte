@@ -32,6 +32,14 @@ func nextDate(forDayOfMonth day: Int, from reference: Date = Date()) -> Date {
     return date
 }
 
+/// Number of calendar days from one date to another (start of day to start of day).
+func daysFrom(_ from: Date, to: Date) -> Int {
+    let cal = Calendar.current
+    let start = cal.startOfDay(for: from)
+    let end = cal.startOfDay(for: to)
+    return cal.dateComponents([.day], from: start, to: end).day ?? 0
+}
+
 /// Event kind for upcoming display.
 enum BillingEventKind: String {
     case charge = "Charge"

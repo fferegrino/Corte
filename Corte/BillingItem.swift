@@ -91,6 +91,21 @@ final class BillingItem {
         type == .creditCard
     }
 
+    /// Days until the next charge day (from today).
+    var daysUntilNextCharge: Int {
+        let next = nextDate(forDayOfMonth: chargeDayOfMonth, from: Date())
+        return daysFrom(Date(), to: next)
+    }
+
+    /// Localized "days to go" text (Today / Tomorrow / N days).
+    var daysToGoDisplayText: String {
+        switch daysUntilNextCharge {
+        case 0: return L10n.string("daysToGo.today")
+        case 1: return L10n.string("daysToGo.tomorrow")
+        default: return L10n.format("daysToGo.format", daysUntilNextCharge)
+        }
+    }
+
     /// Short summary for list row: e.g. "Charge day 15" or "Cutoff 5, Due 20".
     var nextDueSummary: String {
         if isCreditCard, cutoffDayOfMonth > 0 || paymentDeadlineDayOfMonth > 0 {

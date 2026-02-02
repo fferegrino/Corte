@@ -55,6 +55,12 @@
 "summary.cutoff" = "Cutoff %d";
 "summary.due" = "Due %d";
 
+/* Days to go */
+"daysToGo" = "Days to go";
+"daysToGo.format" = "%d days";
+"daysToGo.today" = "Today";
+"daysToGo.tomorrow" = "Tomorrow";
+
 /* Color names */
 "color.red" = "Red";
 "color.orange" = "Orange";

@@ -55,6 +55,12 @@
 "summary.cutoff" = "Corte %d";
 "summary.due" = "Vence %d";
 
+/* Days to go */
+"daysToGo" = "Días restantes";
+"daysToGo.format" = "%d días";
+"daysToGo.today" = "Hoy";
+"daysToGo.tomorrow" = "Mañana";
+
 /* Color names */
 "color.red" = "Rojo";
 "color.orange" = "Naranja";

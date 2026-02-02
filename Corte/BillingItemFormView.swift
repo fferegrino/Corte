@@ -165,3 +165,20 @@ struct ColorPalettePicker: View {
         }
     }
 }
+
+// MARK: - Previews
+
+#Preview("New item") {
+    BillingItemFormView(item: nil)
+        .modelContainer(PreviewData.container)
+}
+
+#Preview("Edit subscription") {
+    BillingItemFormView(item: PreviewData.sampleItem)
+        .modelContainer(PreviewData.container)
+}
+
+#Preview("Edit credit card") {
+    BillingItemFormView(item: PreviewData.sampleCreditCard)
+        .modelContainer(PreviewData.container)
+}

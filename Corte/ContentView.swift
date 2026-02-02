@@ -149,9 +149,31 @@ struct BillingItemRowView: View {
     }
 }
 
-// MARK: - Preview
+// MARK: - Previews
 
-#Preview {
+#Preview("With data") {
+    ContentView()
+        .modelContainer(PreviewData.container)
+}
+
+#Preview("Empty") {
     ContentView()
         .modelContainer(for: BillingItem.self, inMemory: true)
+}
+
+#Preview("Empty state") {
+    EmptyBillingStateView(onAdd: {})
+}
+
+#Preview("Upcoming row") {
+    List {
+        UpcomingEventRowView(event: PreviewData.sampleEvent)
+    }
+}
+
+#Preview("Billing item row") {
+    List {
+        BillingItemRowView(item: PreviewData.sampleItem)
+        BillingItemRowView(item: PreviewData.sampleCreditCard)
+    }
 }

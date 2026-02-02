@@ -21,39 +21,13 @@ struct ContentView: View {
         NavigationSplitView {
             Group {
                 if items.isEmpty {
-                    ContentUnavailableView {
-                        Label("No Billing Items", systemImage: "creditcard.and.123")
-                    } description: {
-                        Text("Add credit cards and subscriptions to track charge days, cutoffs, and payment deadlines.")
-                    } actions: {
-                        Button("Add Item") {
-                            showingAddSheet = true
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
+                    EmptyBillingStateView(onAdd: { showingAddSheet = true })
                 } else {
                     List {
                         if !upcomingEvents.isEmpty {
                             Section("Upcoming") {
                                 ForEach(upcomingEvents) { event in
-                                    HStack(spacing: 12) {
-                                        RoundedRectangle(cornerRadius: 4)
-                                            .fill(Color(hex: event.itemColorHex) ?? .accentColor)
-                                            .frame(width: 4, height: 32)
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(event.itemName)
-                                                .font(.subheadline.weight(.medium))
-                                            Text(event.kind.rawValue)
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                        }
-                                        Spacer()
-                                        Text(event.date, format: .dateTime.month(.abbreviated).day())
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    .accessibilityElement(children: .combine)
-                                    .accessibilityLabel("\(event.itemName), \(event.kind.rawValue), \(event.date.formatted(date: .abbreviated, time: .omitted))")
+                                    UpcomingEventRowView(event: event)
                                 }
                             }
                         }
@@ -63,25 +37,7 @@ struct ContentView: View {
                                 NavigationLink {
                                     BillingItemFormView(item: item)
                                 } label: {
-                                    HStack(spacing: 12) {
-                                        RoundedRectangle(cornerRadius: 4)
-                                            .fill(item.displayColor)
-                                            .frame(width: 4, height: 36)
-                                            .accessibilityHidden(true)
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(item.name)
-                                                .font(.headline)
-                                            Text(item.category)
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                            Text(item.nextDueSummary)
-                                                .font(.caption2)
-                                                .foregroundStyle(.tertiary)
-                                        }
-                                        Spacer()
-                                        Image(systemName: item.type.systemImage)
-                                            .foregroundStyle(.secondary)
-                                    }
+                                    BillingItemRowView(item: item)
                                 }
                                 .accessibilityLabel("\(item.name), \(item.category), \(item.nextDueSummary)")
                             }
@@ -124,6 +80,76 @@ struct ContentView: View {
         }
     }
 }
+
+// MARK: - Supporting views
+
+struct EmptyBillingStateView: View {
+    var onAdd: () -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("No Billing Items", systemImage: "creditcard.and.123")
+        } description: {
+            Text("Add credit cards and subscriptions to track charge days, cutoffs, and payment deadlines.")
+        } actions: {
+            Button("Add Item", action: onAdd)
+                .buttonStyle(.borderedProminent)
+        }
+    }
+}
+
+struct UpcomingEventRowView: View {
+    let event: BillingEvent
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color(hex: event.itemColorHex) ?? .accentColor)
+                .frame(width: 4, height: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(event.itemName)
+                    .font(.subheadline.weight(.medium))
+                Text(event.kind.rawValue)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(event.date, format: .dateTime.month(.abbreviated).day())
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(event.itemName), \(event.kind.rawValue), \(event.date.formatted(date: .abbreviated, time: .omitted))")
+    }
+}
+
+struct BillingItemRowView: View {
+    let item: BillingItem
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 4)
+                .fill(item.displayColor)
+                .frame(width: 4, height: 36)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.name)
+                    .font(.headline)
+                Text(item.category)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(item.nextDueSummary)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
+            Spacer()
+            Image(systemName: item.type.systemImage)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: - Preview
 
 #Preview {
     ContentView()

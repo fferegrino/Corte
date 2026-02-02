@@ -49,8 +49,6 @@ struct BillingItemFormView: View {
                     .accessibilityLabel(L10n.string("form.category"))
 
                     HStack {
-                        Text(L10n.string("form.color"))
-                        Spacer()
                         ColorPalettePicker(selection: $colorHex)
                     }
                     .accessibilityElement(children: .combine)
@@ -147,8 +145,9 @@ struct ColorPalettePicker: View {
     @Binding var selection: String
 
     var body: some View {
-        HStack(spacing: 10) {
-            ForEach(BillingItemColors.palette, id: \.hex) { entry in
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(BillingItemColors.palette, id: \.hex) { entry in
                 Circle()
                     .fill(Color(hex: entry.hex) ?? .gray)
                     .frame(width: 28, height: 28)
@@ -161,6 +160,7 @@ struct ColorPalettePicker: View {
                     .onTapGesture { selection = entry.hex }
                     .accessibilityAddTraits(selection == entry.hex ? [.isButton, .isSelected] : .isButton)
                     .accessibilityLabel(L10n.string(String.LocalizationValue(entry.key)))
+                }
             }
         }
     }

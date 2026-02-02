@@ -1,0 +1,58 @@
+//
+//  Color+Hex.swift
+//  Corte
+//
+//  Created by Antonio Feregrino on 02/02/2026.
+//
+
+import SwiftUI
+import UIKit
+
+extension Color {
+    init?(hex: String) {
+        var hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        hexSanitized = hexSanitized.replacingOccurrences(of: "#", with: "")
+        var rgb: UInt64 = 0
+        guard Scanner(string: hexSanitized).scanHexInt64(&rgb) else { return nil }
+        let length = hexSanitized.count
+        let r, g, b, a: Double
+        if length == 6 {
+            r = Double((rgb & 0xFF0000) >> 16) / 255
+            g = Double((rgb & 0x00FF00) >> 8) / 255
+            b = Double(rgb & 0x0000FF) / 255
+            a = 1
+        } else if length == 8 {
+            r = Double((rgb & 0xFF000000) >> 24) / 255
+            g = Double((rgb & 0x00FF0000) >> 16) / 255
+            b = Double((rgb & 0x0000FF00) >> 8) / 255
+            a = Double(rgb & 0x000000FF) / 255
+        } else {
+            return nil
+        }
+        self.init(red: r, green: g, blue: b, opacity: a)
+    }
+
+    func toHex() -> String {
+        let uiColor = UIColor(self)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        uiColor.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return String(format: "#%02X%02X%02X", Int(r * 255), Int(g * 255), Int(b * 255))
+    }
+}
+
+enum BillingItemColors {
+    static let palette: [(name: String, hex: String)] = [
+        ("Red", "#E74C3C"),
+        ("Orange", "#E67E22"),
+        ("Amber", "#F39C12"),
+        ("Green", "#27AE60"),
+        ("Teal", "#16A085"),
+        ("Blue", "#3498DB"),
+        ("Purple", "#9B59B6"),
+        ("Pink", "#E91E8C"),
+        ("Slate", "#5D6D7E"),
+        ("Gray", "#7F8C8D")
+    ]
+
+    static let defaultHex: String = "#3498DB"
+}

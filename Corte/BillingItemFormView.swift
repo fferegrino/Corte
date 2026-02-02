@@ -21,13 +21,24 @@ struct BillingItemFormView: View {
     @State private var cutoffDayOfMonth: Int = 1
     @State private var paymentDeadlineDayOfMonth: Int = 20
 
+    static var formOpacity: Double = 0.8
+    static var backgroundOpacity: Double = 0.6
+
     private var isEditing: Bool { item != nil }
+
+    private var accentColor: Color {
+        Color(hex: colorHex) ?? Color(hex: BillingItemColors.defaultHex) ?? .gray
+    }
+    
+    private var formColor: Color {
+        accentColor.lighter(by: Self.formOpacity)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 if !isEditing {
-                    Section(L10n.string("section.type")) {
+                    Section {
                         Picker(L10n.string("form.kind"), selection: $itemType) {
                             ForEach(BillingItemType.allCases) { type in
                                 Label(type.displayName, systemImage: type.systemImage)
@@ -35,24 +46,31 @@ struct BillingItemFormView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+                        .listRowBackground(formColor)
+                    } header: {
+                        Text(L10n.string("section.type"))
+                            .foregroundStyle(accentColor)
                     }
                 }
 
-                Section(L10n.string("section.details")) {
+                Section {
                     TextField(L10n.string("form.name"), text: $name)
                         .accessibilityLabel(L10n.string("form.name.a11y"))
+                        .listRowBackground(formColor)
                     Picker(L10n.string("form.category"), selection: $category) {
                         ForEach(BillingCategory.allCases) { cat in
                             Text(cat.localizedName).tag(cat.rawValue)
                         }
                     }
                     .accessibilityLabel(L10n.string("form.category"))
+                    .listRowBackground(formColor)
 
                     HStack {
                         ColorPalettePicker(selection: $colorHex)
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(L10n.string("form.color"))
+                    .listRowBackground(formColor)
 
                     Picker(L10n.string("form.chargeDay"), selection: $chargeDayOfMonth) {
                         ForEach(1...31, id: \.self) { day in
@@ -60,29 +78,38 @@ struct BillingItemFormView: View {
                         }
                     }
                     .accessibilityLabel(L10n.string("form.chargeDay.a11y"))
+                    .listRowBackground(formColor)
+                } header: {
+                    Text(L10n.string("section.details"))
+                        .foregroundStyle(accentColor)
                 }
 
                 if itemType == .creditCard {
-                    Section(L10n.string("section.creditCard")) {
+                    Section {
                         Picker(L10n.string("form.cutoffDay"), selection: $cutoffDayOfMonth) {
                             ForEach(1...31, id: \.self) { day in
                                 Text("\(day)").tag(day)
                             }
                         }
                         .accessibilityLabel(L10n.string("form.cutoffDay.a11y"))
+                        .listRowBackground(formColor)
                         Picker(L10n.string("form.paymentDueDay"), selection: $paymentDeadlineDayOfMonth) {
                             ForEach(1...31, id: \.self) { day in
                                 Text("\(day)").tag(day)
                             }
                         }
                         .accessibilityLabel(L10n.string("form.paymentDueDay.a11y"))
+                        .listRowBackground(formColor)
+                    } header: {
+                        Text(L10n.string("section.creditCard"))
+                            .foregroundStyle(accentColor)
                     }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(
                 (Color(hex: colorHex) ?? Color(hex: BillingItemColors.defaultHex) ?? .gray)
-                    .lighter(by: 0.8)
+                    .lighter(by: Self.backgroundOpacity)
             )
             .navigationTitle(isEditing ? L10n.string("form.editTitle") : L10n.string("form.newTitle"))
             .onAppear { loadFromItem() }
@@ -96,6 +123,7 @@ struct BillingItemFormView: View {
                 }
             }
         }
+        .tint(accentColor)
     }
 
     private func loadFromItem() {

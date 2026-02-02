@@ -11,6 +11,7 @@ import SwiftData
 struct BillingItemFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     var item: BillingItem?
 
     @State private var itemType: BillingItemType = .subscription
@@ -32,12 +33,22 @@ struct BillingItemFormView: View {
         Color(hex: colorHex) ?? Color(hex: BillingItemColors.defaultHex) ?? .gray
     }
     
-    private var formColor: Color {
-        accentColor.lighter(by: Self.formOpacity)
+    private var tintColor: Color {
+        colorScheme == .dark
+        ? accentColor.lighter(by: 0.5)
+        : accentColor.darker(by: 0.5)
     }
-    
+
+    private var formColor: Color {
+        colorScheme == .dark
+            ? accentColor.darker(by: Self.formOpacity)
+            : accentColor.lighter(by: Self.formOpacity)
+    }
+
     private var backgroundColor: Color {
-        accentColor.lighter(by: Self.backgroundOpacity)
+        colorScheme == .dark
+            ? accentColor.darker(by: Self.backgroundOpacity)
+            : accentColor.lighter(by: Self.backgroundOpacity)
     }
 
     var body: some View {
@@ -148,7 +159,7 @@ struct BillingItemFormView: View {
                 }
             }
         }
-        .tint(accentColor)
+        .tint(tintColor)
     }
 
     private func loadFromItem() {

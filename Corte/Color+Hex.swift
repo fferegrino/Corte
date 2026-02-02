@@ -43,6 +43,8 @@ extension Color {
 enum BillingItemColors {
     /// (localization key, hex)
     static let palette: [(key: String, hex: String)] = [
+        ("color.gainsboro", "#DCDCDC"),
+        ("color.gray", "#7F8C8D"),
         ("color.red", "#E74C3C"),
         ("color.orange", "#E67E22"),
         ("color.amber", "#F39C12"),
@@ -51,9 +53,8 @@ enum BillingItemColors {
         ("color.blue", "#3498DB"),
         ("color.purple", "#9B59B6"),
         ("color.pink", "#E91E8C"),
-        ("color.slate", "#5D6D7E"),
-        ("color.gray", "#7F8C8D")
+        ("color.slate", "#5D6D7E")
     ]
 
-    static let defaultHex: String = "#3498DB"
+    static let defaultHex: String = "#DCDCDC"
 }

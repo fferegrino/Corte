@@ -62,6 +62,7 @@
 "daysToGo.tomorrow" = "Mañana";
 
 /* Color names */
+"color.gainsboro" = "Gainsboro";
 "color.red" = "Rojo";
 "color.orange" = "Naranja";
 "color.amber" = "Ámbar";

@@ -35,6 +35,10 @@ struct BillingItemFormView: View {
     private var formColor: Color {
         accentColor.lighter(by: Self.formOpacity)
     }
+    
+    private var backgroundColor: Color {
+        accentColor.lighter(by: Self.backgroundOpacity)
+    }
 
     var body: some View {
         NavigationStack {
@@ -130,8 +134,7 @@ struct BillingItemFormView: View {
             }
             .scrollContentBackground(.hidden)
             .background(
-                (Color(hex: colorHex) ?? Color(hex: BillingItemColors.defaultHex) ?? .gray)
-                    .lighter(by: Self.backgroundOpacity)
+                backgroundColor
             )
             .navigationTitle(isEditing ? L10n.string("form.editTitle") : L10n.string("form.newTitle"))
             .onAppear { loadFromItem() }

@@ -79,6 +79,11 @@ struct BillingItemFormView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(
+                (Color(hex: colorHex) ?? Color(hex: BillingItemColors.defaultHex) ?? .gray)
+                    .lighter(by: 0.8)
+            )
             .navigationTitle(isEditing ? L10n.string("form.editTitle") : L10n.string("form.newTitle"))
             .onAppear { loadFromItem() }
             .toolbar {

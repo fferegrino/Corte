@@ -38,6 +38,36 @@ extension Color {
         uiColor.getRed(&r, green: &g, blue: &b, alpha: &a)
         return String(format: "#%02X%02X%02X", Int(r * 255), Int(g * 255), Int(b * 255))
     }
+
+    /// Returns a lighter version of the color by blending with white.
+    /// - Parameter percentage: How much to lighten (0...1). Default 0.2.
+    func lighter(by percentage: Double = 0.2) -> Color {
+        let uiColor = UIColor(self)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        uiColor.getRed(&r, green: &g, blue: &b, alpha: &a)
+        let factor = min(1, max(0, percentage))
+        return Color(
+            red: r + (1 - r) * factor,
+            green: g + (1 - g) * factor,
+            blue: b + (1 - b) * factor,
+            opacity: Double(a)
+        )
+    }
+
+    /// Returns a darker version of the color by blending with black.
+    /// - Parameter percentage: How much to darken (0...1). Default 0.2.
+    func darker(by percentage: Double = 0.2) -> Color {
+        let uiColor = UIColor(self)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        uiColor.getRed(&r, green: &g, blue: &b, alpha: &a)
+        let factor = min(1, max(0, percentage))
+        return Color(
+            red: r * (1 - factor),
+            green: g * (1 - factor),
+            blue: b * (1 - factor),
+            opacity: Double(a)
+        )
+    }
 }
 
 enum BillingItemColors {

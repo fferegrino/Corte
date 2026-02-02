@@ -20,6 +20,8 @@ struct BillingItemFormView: View {
     @State private var chargeDayOfMonth: Int = 15
     @State private var cutoffDayOfMonth: Int = 1
     @State private var paymentDeadlineDayOfMonth: Int = 20
+    @State private var lastFourDigits: String = ""
+    @State private var lastFourDigitsWarning: Bool = false
 
     static var formOpacity: Double = 0.8
     static var backgroundOpacity: Double = 0.6
@@ -86,6 +88,26 @@ struct BillingItemFormView: View {
 
                 if itemType == .creditCard {
                     Section {
+                        TextField(L10n.string("form.lastFourDigits"), text: $lastFourDigits)
+                            .keyboardType(.numberPad)
+                            .onChange(of: lastFourDigits) { _, newValue in
+                                let digits = newValue.filter(\.isNumber)
+                                if digits.count > 4 {
+                                    lastFourDigitsWarning = true
+                                    lastFourDigits = String(digits.prefix(4))
+                                } else {
+                                    lastFourDigits = digits
+                                    lastFourDigitsWarning = false
+                                }
+                            }
+                            .accessibilityLabel(L10n.string("form.lastFourDigits.a11y"))
+                            .listRowBackground(formColor)
+                        if lastFourDigitsWarning {
+                            Text(L10n.string("form.lastFourDigits.warning"))
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                                .listRowBackground(formColor)
+                        }
                         Picker(L10n.string("form.cutoffDay"), selection: $cutoffDayOfMonth) {
                             ForEach(1...31, id: \.self) { day in
                                 Text("\(day)").tag(day)
@@ -135,6 +157,8 @@ struct BillingItemFormView: View {
             chargeDayOfMonth = 15
             cutoffDayOfMonth = 1
             paymentDeadlineDayOfMonth = 20
+            lastFourDigits = ""
+            lastFourDigitsWarning = false
             return
         }
         itemType = item.type
@@ -144,12 +168,15 @@ struct BillingItemFormView: View {
         chargeDayOfMonth = item.chargeDayOfMonth
         cutoffDayOfMonth = item.cutoffDayOfMonth > 0 ? item.cutoffDayOfMonth : 1
         paymentDeadlineDayOfMonth = item.paymentDeadlineDayOfMonth > 0 ? item.paymentDeadlineDayOfMonth : 20
+        lastFourDigits = item.lastFourDigits ?? ""
+        lastFourDigitsWarning = false
     }
 
     private func save() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { return }
 
+        let savedLastFour = lastFourDigits.isEmpty ? nil : String(lastFourDigits.prefix(4))
         if let existing = item {
             existing.itemType = itemType.rawValue
             existing.name = trimmedName
@@ -158,6 +185,7 @@ struct BillingItemFormView: View {
             existing.chargeDayOfMonth = min(31, max(1, chargeDayOfMonth))
             existing.cutoffDayOfMonth = itemType == .creditCard ? min(31, max(1, cutoffDayOfMonth)) : 0
             existing.paymentDeadlineDayOfMonth = itemType == .creditCard ? min(31, max(1, paymentDeadlineDayOfMonth)) : 0
+            existing.lastFourDigits = itemType == .creditCard ? savedLastFour : nil
         } else {
             let newItem = BillingItem(
                 itemType: itemType,
@@ -166,7 +194,8 @@ struct BillingItemFormView: View {
                 colorHex: colorHex,
                 chargeDayOfMonth: chargeDayOfMonth,
                 cutoffDayOfMonth: itemType == .creditCard ? cutoffDayOfMonth : 0,
-                paymentDeadlineDayOfMonth: itemType == .creditCard ? paymentDeadlineDayOfMonth : 0
+                paymentDeadlineDayOfMonth: itemType == .creditCard ? paymentDeadlineDayOfMonth : 0,
+                lastFourDigits: itemType == .creditCard ? savedLastFour : nil
             )
             modelContext.insert(newItem)
         }

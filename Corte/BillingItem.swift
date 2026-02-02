@@ -59,6 +59,7 @@ final class BillingItem {
     var chargeDayOfMonth: Int
     var cutoffDayOfMonth: Int  // credit card only; 0 when subscription
     var paymentDeadlineDayOfMonth: Int  // credit card only; 0 when subscription
+    var lastFourDigits: String?  // credit card only; optional, max 4 digits
 
     init(
         itemType: BillingItemType,
@@ -67,7 +68,8 @@ final class BillingItem {
         colorHex: String,
         chargeDayOfMonth: Int,
         cutoffDayOfMonth: Int = 0,
-        paymentDeadlineDayOfMonth: Int = 0
+        paymentDeadlineDayOfMonth: Int = 0,
+        lastFourDigits: String? = nil
     ) {
         self.itemType = itemType.rawValue
         self.name = name
@@ -76,6 +78,10 @@ final class BillingItem {
         self.chargeDayOfMonth = min(31, max(1, chargeDayOfMonth))
         self.cutoffDayOfMonth = itemType == .creditCard ? min(31, max(0, cutoffDayOfMonth)) : 0
         self.paymentDeadlineDayOfMonth = itemType == .creditCard ? min(31, max(0, paymentDeadlineDayOfMonth)) : 0
+        self.lastFourDigits = lastFourDigits.flatMap { s in
+            let digits = s.filter(\.isNumber)
+            return digits.isEmpty ? nil : String(digits.prefix(4))
+        }
     }
 
     var type: BillingItemType {

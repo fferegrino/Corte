@@ -31,6 +31,9 @@
 "form.cutoffDay.a11y" = "Día de corte del ciclo";
 "form.paymentDueDay" = "Día de pago";
 "form.paymentDueDay.a11y" = "Día límite de pago";
+"form.lastFourDigits" = "Últimos 4 dígitos (opcional)";
+"form.lastFourDigits.a11y" = "Últimos 4 dígitos de la tarjeta";
+"form.lastFourDigits.warning" = "Solo se guardan los últimos 4 dígitos.";
 "form.editTitle" = "Editar elemento";
 "form.newTitle" = "Nuevo elemento";
 

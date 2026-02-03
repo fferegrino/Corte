@@ -102,6 +102,7 @@ final class BillingItem {
     var lastFourDigits: String?  // credit card only; optional, max 4 digits
     var amount: Double?  // optional money amount
     var currencyCode: String?  // optional, e.g. "USD"
+    var amountLastUpdatedAt: Date?  // when amount was last changed (for stale hint on credit cards)
 
     init(
         itemType: BillingItemType,
@@ -113,7 +114,8 @@ final class BillingItem {
         paymentDeadlineDayOfMonth: Int = 0,
         lastFourDigits: String? = nil,
         amount: Double? = nil,
-        currencyCode: String? = nil
+        currencyCode: String? = nil,
+        amountLastUpdatedAt: Date? = nil
     ) {
         self.itemType = itemType.rawValue
         self.name = name
@@ -128,6 +130,7 @@ final class BillingItem {
         }
         self.amount = amount
         self.currencyCode = currencyCode
+        self.amountLastUpdatedAt = amountLastUpdatedAt
     }
 
     var type: BillingItemType {
@@ -174,6 +177,18 @@ final class BillingItem {
         formatter.maximumFractionDigits = 2
         formatter.minimumFractionDigits = 0
         return formatter.string(from: NSNumber(value: amount))
+    }
+
+    /// Start of the current billing cycle (for credit cards: last cutoff in the past; else last charge day).
+    var currentCycleStartDate: Date {
+        let cycleDay = isCreditCard && cutoffDayOfMonth > 0 ? cutoffDayOfMonth : chargeDayOfMonth
+        return lastDate(forDayOfMonth: cycleDay, from: Date())
+    }
+
+    /// For credit cards with an amount: true if amount was last updated before the current cycle started (may be out of date).
+    var isAmountPossiblyStale: Bool {
+        guard isCreditCard, amount != nil, let updated = amountLastUpdatedAt else { return false }
+        return updated < currentCycleStartDate
     }
 
     /// Short summary for list row: e.g. "Charge day 15" or "Cutoff 5, Due 20".

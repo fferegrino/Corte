@@ -35,6 +35,18 @@ enum PreviewData {
                 paymentDeadlineDayOfMonth: 25
             ),
             BillingItem(
+                itemType: .creditCard,
+                name: "Card with old balance",
+                category: BillingCategory.creditCard.rawValue,
+                colorHex: "#E74C3C",
+                chargeDayOfMonth: 10,
+                cutoffDayOfMonth: 5,
+                paymentDeadlineDayOfMonth: 22,
+                amount: 1250.50,
+                currencyCode: "USD",
+                amountLastUpdatedAt: Calendar.current.date(byAdding: .month, value: -2, to: Date())
+            ),
+            BillingItem(
                 itemType: .subscription,
                 name: "Netflix",
                 category: BillingCategory.streaming.rawValue,
@@ -87,6 +99,22 @@ enum PreviewData {
             chargeDayOfMonth: 15,
             cutoffDayOfMonth: 5,
             paymentDeadlineDayOfMonth: 20
+        )
+    }
+
+    /// Credit card with amount last updated 2 months ago (shows stale balance warning).
+    static var sampleCreditCardOutdatedBalance: BillingItem {
+        BillingItem(
+            itemType: .creditCard,
+            name: "Card with old balance",
+            category: BillingCategory.creditCard.rawValue,
+            colorHex: "#E74C3C",
+            chargeDayOfMonth: 10,
+            cutoffDayOfMonth: 5,
+            paymentDeadlineDayOfMonth: 22,
+            amount: 1250.50,
+            currencyCode: "USD",
+            amountLastUpdatedAt: Calendar.current.date(byAdding: .month, value: -2, to: Date())
         )
     }
 

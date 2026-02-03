@@ -32,6 +32,30 @@ func nextDate(forDayOfMonth day: Int, from reference: Date = Date()) -> Date {
     return date
 }
 
+/// Returns the most recent calendar date (on or before `reference`) when the given day-of-month occurred.
+/// Used e.g. for "start of current billing cycle" (last cutoff in the past).
+func lastDate(forDayOfMonth day: Int, from reference: Date = Date()) -> Date {
+    let cal = Calendar.current
+    let normalizedDay = min(31, max(1, day))
+    var comp = cal.dateComponents([.year, .month], from: reference)
+    comp.day = normalizedDay
+    guard var date = cal.date(from: comp) else { return reference }
+    let range = cal.range(of: .day, in: .month, for: date)!
+    let lastDay = range.count
+    if normalizedDay > lastDay {
+        comp.day = lastDay
+        date = cal.date(from: comp) ?? date
+    }
+    if date > reference {
+        date = cal.date(byAdding: .month, value: -1, to: date) ?? date
+        let range2 = cal.range(of: .day, in: .month, for: date)!
+        comp = cal.dateComponents([.year, .month], from: date)
+        comp.day = min(normalizedDay, range2.count)
+        date = cal.date(from: comp) ?? date
+    }
+    return cal.startOfDay(for: date)
+}
+
 /// Number of calendar days from one date to another (start of day to start of day).
 func daysFrom(_ from: Date, to: Date) -> Int {
     let cal = Calendar.current

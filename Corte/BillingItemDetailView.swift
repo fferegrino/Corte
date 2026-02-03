@@ -56,10 +56,19 @@ struct BillingItemDetailView: View {
                     .listRowBackground(formColor)
                 LabeledContent(L10n.string("form.amount"), value: item.formattedAmount ?? L10n.string("form.amount.empty"))
                     .listRowBackground(formColor)
+                if let updated = item.amountLastUpdatedAt {
+                    LabeledContent(L10n.string("form.amount.lastUpdated"), value: updated.formatted(date: .abbreviated, time: .omitted))
+                        .listRowBackground(formColor)
+                }
             }
 
             if item.isCreditCard {
                 Section(L10n.string("section.creditCard")) {
+                    if item.isAmountPossiblyStale {
+                        Label(L10n.string("form.amount.staleWarning"), systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                            .listRowBackground(formColor)
+                    }
                     if item.cutoffDayOfMonth > 0 {
                         LabeledContent(L10n.string("form.cutoffDay"), value: "\(item.cutoffDayOfMonth)")
                             .listRowBackground(formColor)
@@ -104,6 +113,13 @@ struct BillingItemDetailView: View {
 #Preview("Credit card") {
     NavigationStack {
         BillingItemDetailView(item: PreviewData.sampleCreditCard)
+    }
+    .modelContainer(PreviewData.container)
+}
+
+#Preview("Credit card with stale amount") {
+    NavigationStack {
+        BillingItemDetailView(item: PreviewData.sampleCreditCardOutdatedBalance)
     }
     .modelContainer(PreviewData.container)
 }

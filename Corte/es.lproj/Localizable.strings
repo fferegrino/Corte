@@ -37,6 +37,8 @@
 "form.lastFourDigits.warning" = "Solo se guardan los últimos 4 dígitos.";
 "form.amount" = "Monto (opcional)";
 "form.amount.empty" = "Sin especificar";
+"form.amount.lastUpdated" = "Monto actualizado";
+"form.amount.staleWarning" = "El monto puede ser del ciclo anterior. Actualiza después de tu siguiente estado de cuenta.";
 "form.amount.a11y" = "Monto";
 "form.amount.footer" = "Deja vacío si no llevas un monto.";
 "form.currency" = "Moneda (opcional)";

@@ -230,8 +230,14 @@ struct BillingItemFormView: View {
             existing.cutoffDayOfMonth = itemType == .creditCard ? min(31, max(1, cutoffDayOfMonth)) : 0
             existing.paymentDeadlineDayOfMonth = itemType == .creditCard ? min(31, max(1, paymentDeadlineDayOfMonth)) : 0
             existing.lastFourDigits = itemType == .creditCard ? savedLastFour : nil
+            let amountChanged = existing.amount != savedAmount
             existing.amount = savedAmount
             existing.currencyCode = savedCurrency
+            if savedAmount == nil {
+                existing.amountLastUpdatedAt = nil
+            } else if amountChanged {
+                existing.amountLastUpdatedAt = Date()
+            }
         } else {
             let newItem = BillingItem(
                 itemType: itemType,
@@ -243,7 +249,8 @@ struct BillingItemFormView: View {
                 paymentDeadlineDayOfMonth: itemType == .creditCard ? paymentDeadlineDayOfMonth : 0,
                 lastFourDigits: itemType == .creditCard ? savedLastFour : nil,
                 amount: savedAmount,
-                currencyCode: savedCurrency
+                currencyCode: savedCurrency,
+                amountLastUpdatedAt: savedAmount != nil ? Date() : nil
             )
             modelContext.insert(newItem)
         }

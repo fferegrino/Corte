@@ -145,9 +145,16 @@ struct BillingItemRowView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 if let formatted = item.formattedAmount {
-                    Text(formatted)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 4) {
+                        if item.isAmountPossiblyStale {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
+                        }
+                        Text(formatted)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Text(L10n.string("daysToGo"))
                     .font(.caption2)

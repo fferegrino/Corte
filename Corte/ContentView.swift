@@ -25,18 +25,19 @@ struct ContentView: View {
                     EmptyBillingStateView(onAdd: { showingAddSheet = true })
                 } else {
                     List {
-                        Section() {
-                            ForEach(itemsSortedByDeadline, id: \.persistentModelID) { item in
-                                NavigationLink {
-                                    BillingItemDetailView(item: item)
-                                } label: {
-                                    BillingItemRowView(item: item)
-                                }
-                                .accessibilityLabel("\(item.name), \(item.category), \(item.nextDueSummary), \(L10n.string("daysToGo")) \(item.daysToGoDisplayText)")
+                        ForEach(itemsSortedByDeadline, id: \.persistentModelID) { item in
+                            NavigationLink {
+                                BillingItemDetailView(item: item)
+                            } label: {
+                                BillingItemRowView(item: item)
                             }
-                            .onDelete(perform: deleteItems)
+                            .listRowBackground(item.displayColor.opacity(0.28))
+                            .listRowSeparator(.hidden)
+                            .accessibilityLabel("\(item.name), \(item.category), \(item.nextDueSummary), \(L10n.string("daysToGo")) \(item.daysToGoDisplayText)")
                         }
+                        .onDelete(perform: deleteItems)
                     }
+                    .listSectionSpacing(.compact)
                     .accessibilityLabel(L10n.string("billing.list.a11y"))
                 }
             }

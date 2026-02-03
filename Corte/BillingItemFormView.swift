@@ -25,6 +25,7 @@ struct BillingItemFormView: View {
     @State private var lastFourDigitsWarning: Bool = false
     @State private var amountText: String = ""
     @State private var currencyCode: String = BillingCurrency.defaultForRegion.rawValue
+    @State private var hasLoadedInitialState = false
 
     private var isEditing: Bool { item != nil }
 
@@ -51,8 +52,7 @@ struct BillingItemFormView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
+        let formContent = Form {
                 if !isEditing {
                     Section {
                         Picker(L10n.string("form.kind"), selection: $itemType) {
@@ -161,11 +161,16 @@ struct BillingItemFormView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(
-                backgroundColor
-            )
+            .background(backgroundColor)
             .navigationTitle(isEditing ? L10n.string("form.editTitle") : L10n.string("form.newTitle"))
-            .onAppear { loadFromItem() }
+            .onAppear {
+                if item != nil {
+                    loadFromItem()
+                } else if !hasLoadedInitialState {
+                    loadFromItem()
+                    hasLoadedInitialState = true
+                }
+            }
             .onChange(of: itemType) { _, newValue in
                 if newValue == .creditCard {
                     category = BillingCategory.creditCard.rawValue
@@ -180,8 +185,16 @@ struct BillingItemFormView: View {
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
+            .tint(tintColor)
+        Group {
+            if isEditing {
+                formContent
+            } else {
+                NavigationStack {
+                    formContent
+                }
+            }
         }
-        .tint(tintColor)
     }
 
     private func loadFromItem() {
@@ -217,6 +230,7 @@ struct BillingItemFormView: View {
     }
 
     private func save() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { return }
 
@@ -259,7 +273,14 @@ struct BillingItemFormView: View {
             )
             modelContext.insert(newItem)
         }
-        dismiss()
+        do {
+            try modelContext.save()
+        } catch {
+            // Persistence may auto-save; ensure dismiss still happens
+        }
+        DispatchQueue.main.async {
+            dismiss()
+        }
     }
 }
 

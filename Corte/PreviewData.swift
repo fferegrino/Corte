@@ -71,7 +71,9 @@ enum PreviewData {
             name: "Netflix",
             category: BillingCategory.streaming.rawValue,
             colorHex: "#E50914",
-            chargeDayOfMonth: 15
+            chargeDayOfMonth: 15,
+            amount: 100,
+            currencyCode: "MXN"
         )
     }
 

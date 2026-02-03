@@ -36,6 +36,7 @@
 "form.lastFourDigits.a11y" = "Last 4 digits of credit card";
 "form.lastFourDigits.warning" = "Only the last 4 digits are stored.";
 "form.amount" = "Amount (optional)";
+"form.amount.empty" = "Not set";
 "form.amount.a11y" = "Money amount";
 "form.amount.footer" = "Leave empty if you don't track an amount.";
 "form.currency" = "Currency (optional)";

@@ -5,8 +5,8 @@
 //  Created by Antonio Feregrino on 02/02/2026.
 //
 
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
@@ -25,7 +25,8 @@ struct ContentView: View {
                     EmptyBillingStateView(onAdd: { showingAddSheet = true })
                 } else {
                     List {
-                        ForEach(itemsSortedByDeadline, id: \.persistentModelID) { item in
+                        ForEach(itemsSortedByDeadline, id: \.persistentModelID)
+                        { item in
                             NavigationLink {
                                 BillingItemDetailView(item: item)
                             } label: {
@@ -33,7 +34,9 @@ struct ContentView: View {
                             }
                             .listRowBackground(item.displayColor.opacity(0.28))
                             .listRowSeparator(.hidden)
-                            .accessibilityLabel("\(item.name), \(item.category), \(item.nextDueSummary), \(L10n.string("daysToGo")) \(item.daysToGoDisplayText)")
+                            .accessibilityLabel(
+                                "\(item.name), \(item.category), \(item.nextDueSummary), \(L10n.string("daysToGo")) \(item.daysToGoDisplayText)"
+                            )
                         }
                         .onDelete(perform: deleteItems)
                     }
@@ -109,7 +112,9 @@ struct UpcomingEventRowView: View {
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(event.itemName), \(event.kind.localizedLabel), \(event.date.formatted(date: .abbreviated, time: .omitted))")
+        .accessibilityLabel(
+            "\(event.itemName), \(event.kind.localizedLabel), \(event.date.formatted(date: .abbreviated, time: .omitted))"
+        )
     }
 }
 
@@ -120,7 +125,7 @@ struct BillingItemRowView: View {
     private var deadlineFontWeight: Font.Weight {
         switch item.daysUntilNextCharge {
         case 0..<3: return .bold
-        case 4..<7: return .semibold
+        case 3..<7: return .semibold
         case 7..<10: return .medium
         default: return .regular
         }
@@ -128,37 +133,35 @@ struct BillingItemRowView: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            
+
             Image(systemName: item.type.systemImage)
                 .foregroundStyle(item.displayColor)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
-                    Text(item.name)
-                        .font(.headline)
-                    Spacer()
+            Text(item.name)
+                .font(.headline)
+            Spacer()
+
+            if let formatted = item.formattedAmount {
+                VStack(alignment: .trailing, spacing: 4) {
                     Text(item.daysToGoDisplayText)
                         .font(.subheadline.weight(deadlineFontWeight))
                         .foregroundStyle(.secondary)
-                }
-                HStack(spacing: 4) {
-                    Text(item.category)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    
-                        if let formatted = item.formattedAmount {
-                            HStack(spacing: 4) {
-                                if item.isAmountPossiblyStale {
-                                    Image(systemName: "exclamationmark.triangle.fill")
-                                        .font(.caption2)
-                                        .foregroundStyle(.orange)
-                                }
-                                Text(formatted)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
+
+                    HStack(spacing: 4) {
+                        if item.isAmountPossiblyStale {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
                         }
+                        Text(formatted)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
+
+            } else {
+                Text(item.daysToGoDisplayText)
+                    .font(.subheadline.weight(deadlineFontWeight))
+                    .foregroundStyle(.secondary)
             }
         }
     }

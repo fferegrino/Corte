@@ -1,5 +1,5 @@
 /* Billing - Español (Latinoamérica) */
-"billing.title" = "Facturación";
+"billing.title" = "Fechas de corte";
 "billing.list.a11y" = "Lista de facturación";
 "section.upcoming" = "Próximos";
 "section.allItems" = "Todos los elementos";

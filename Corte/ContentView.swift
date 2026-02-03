@@ -43,11 +43,6 @@ struct ContentView: View {
             }
             .navigationTitle(L10n.string("billing.title"))
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                        .disabled(items.isEmpty)
-                        .accessibilityLabel(L10n.string("editList"))
-                }
                 ToolbarItem {
                     Button {
                         showingAddSheet = true
@@ -121,45 +116,50 @@ struct UpcomingEventRowView: View {
 struct BillingItemRowView: View {
     let item: BillingItem
 
+    /// Bolder when the deadline is closer.
+    private var deadlineFontWeight: Font.Weight {
+        switch item.daysUntilNextCharge {
+        case 0..<3: return .bold
+        case 4..<7: return .semibold
+        case 7..<10: return .medium
+        default: return .regular
+        }
+    }
+
     var body: some View {
-        HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 4)
-                .fill(item.displayColor)
-                .frame(width: 4, height: 36)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.name)
-                    .font(.headline)
-                Text(item.category)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-//                Text(item.nextDueSummary)
-//                    .font(.caption2)
-//                    .foregroundStyle(.tertiary)
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                if let formatted = item.formattedAmount {
-                    HStack(spacing: 4) {
-                        if item.isAmountPossiblyStale {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.caption2)
-                                .foregroundStyle(.orange)
-                        }
-                        Text(formatted)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-//                Text(L10n.string("daysToGo"))
-//                    .font(.caption2)
-//                    .foregroundStyle(.tertiary)
-                Text(item.daysToGoDisplayText)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+        HStack(spacing: 10) {
+            
             Image(systemName: item.type.systemImage)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(item.displayColor)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(item.name)
+                        .font(.headline)
+                    Spacer()
+                    Text(item.daysToGoDisplayText)
+                        .font(.subheadline.weight(deadlineFontWeight))
+                        .foregroundStyle(.secondary)
+                }
+                HStack(spacing: 4) {
+                    Text(item.category)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    
+                        if let formatted = item.formattedAmount {
+                            HStack(spacing: 4) {
+                                if item.isAmountPossiblyStale {
+                                    Image(systemName: "exclamationmark.triangle.fill")
+                                        .font(.caption2)
+                                        .foregroundStyle(.orange)
+                                }
+                                Text(formatted)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                }
+            }
         }
     }
 }

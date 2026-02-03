@@ -54,6 +54,10 @@ struct BillingItemDetailView: View {
                     .listRowBackground(formColor)
                 LabeledContent(L10n.string("daysToGo"), value: item.daysToGoDisplayText)
                     .listRowBackground(formColor)
+                if let formatted = item.formattedAmount {
+                    LabeledContent(L10n.string("form.amount"), value: formatted)
+                        .listRowBackground(formColor)
+                }
             }
 
             if item.isCreditCard {

@@ -35,8 +35,14 @@
 "form.lastFourDigits" = "Last 4 digits (optional)";
 "form.lastFourDigits.a11y" = "Last 4 digits of credit card";
 "form.lastFourDigits.warning" = "Only the last 4 digits are stored.";
+"form.amount" = "Amount (optional)";
+"form.amount.a11y" = "Money amount";
+"form.amount.footer" = "Leave empty if you don't track an amount.";
+"form.currency" = "Currency (optional)";
+"form.currency.a11y" = "Currency";
 "form.editTitle" = "Edit Item";
 "form.newTitle" = "New Item";
+"section.amount" = "Amount";
 
 /* Item types */
 "type.creditCard" = "Credit Card";

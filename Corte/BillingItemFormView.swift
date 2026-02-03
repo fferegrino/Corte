@@ -23,6 +23,8 @@ struct BillingItemFormView: View {
     @State private var paymentDeadlineDayOfMonth: Int = 20
     @State private var lastFourDigits: String = ""
     @State private var lastFourDigitsWarning: Bool = false
+    @State private var amountText: String = ""
+    @State private var currencyCode: String = BillingCurrency.defaultForRegion.rawValue
 
     private var isEditing: Bool { item != nil }
 
@@ -98,6 +100,25 @@ struct BillingItemFormView: View {
                         .foregroundStyle(accentColor)
                 }
 
+                Section {
+                    TextField(L10n.string("form.amount"), text: $amountText)
+                        .keyboardType(.decimalPad)
+                        .accessibilityLabel(L10n.string("form.amount.a11y"))
+                        .listRowBackground(formColor)
+                    Picker(L10n.string("form.currency"), selection: $currencyCode) {
+                        ForEach(BillingCurrency.allCases) { curr in
+                            Text(curr.rawValue).tag(curr.rawValue)
+                        }
+                    }
+                    .accessibilityLabel(L10n.string("form.currency.a11y"))
+                    .listRowBackground(formColor)
+                } header: {
+                    Text(L10n.string("section.amount"))
+                        .foregroundStyle(accentColor)
+                } footer: {
+                    Text(L10n.string("form.amount.footer"))
+                }
+
                 if itemType == .creditCard {
                     Section {
                         TextField(L10n.string("form.lastFourDigits"), text: $lastFourDigits)
@@ -170,6 +191,8 @@ struct BillingItemFormView: View {
             paymentDeadlineDayOfMonth = 20
             lastFourDigits = ""
             lastFourDigitsWarning = false
+            amountText = ""
+            currencyCode = BillingCurrency.defaultForRegion.rawValue
             return
         }
         itemType = item.type
@@ -181,6 +204,12 @@ struct BillingItemFormView: View {
         paymentDeadlineDayOfMonth = item.paymentDeadlineDayOfMonth > 0 ? item.paymentDeadlineDayOfMonth : 20
         lastFourDigits = item.lastFourDigits ?? ""
         lastFourDigitsWarning = false
+        if let a = item.amount {
+            amountText = a == Double(Int(a)) ? "\(Int(a))" : "\(a)"
+        } else {
+            amountText = ""
+        }
+        currencyCode = item.currencyCode ?? BillingCurrency.defaultForRegion.rawValue
     }
 
     private func save() {
@@ -188,6 +217,10 @@ struct BillingItemFormView: View {
         guard !trimmedName.isEmpty else { return }
 
         let savedLastFour = lastFourDigits.isEmpty ? nil : String(lastFourDigits.prefix(4))
+        let parsedAmount = Double(amountText.trimmingCharacters(in: .whitespacesAndNewlines))
+        let savedAmount = parsedAmount.map { $0 >= 0 ? $0 : nil } ?? nil
+        let savedCurrency = amountText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : currencyCode
+
         if let existing = item {
             existing.itemType = itemType.rawValue
             existing.name = trimmedName
@@ -197,6 +230,8 @@ struct BillingItemFormView: View {
             existing.cutoffDayOfMonth = itemType == .creditCard ? min(31, max(1, cutoffDayOfMonth)) : 0
             existing.paymentDeadlineDayOfMonth = itemType == .creditCard ? min(31, max(1, paymentDeadlineDayOfMonth)) : 0
             existing.lastFourDigits = itemType == .creditCard ? savedLastFour : nil
+            existing.amount = savedAmount
+            existing.currencyCode = savedCurrency
         } else {
             let newItem = BillingItem(
                 itemType: itemType,
@@ -206,7 +241,9 @@ struct BillingItemFormView: View {
                 chargeDayOfMonth: chargeDayOfMonth,
                 cutoffDayOfMonth: itemType == .creditCard ? cutoffDayOfMonth : 0,
                 paymentDeadlineDayOfMonth: itemType == .creditCard ? paymentDeadlineDayOfMonth : 0,
-                lastFourDigits: itemType == .creditCard ? savedLastFour : nil
+                lastFourDigits: itemType == .creditCard ? savedLastFour : nil,
+                amount: savedAmount,
+                currencyCode: savedCurrency
             )
             modelContext.insert(newItem)
         }

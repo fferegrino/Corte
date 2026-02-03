@@ -35,8 +35,14 @@
 "form.lastFourDigits" = "Últimos 4 dígitos (opcional)";
 "form.lastFourDigits.a11y" = "Últimos 4 dígitos de la tarjeta";
 "form.lastFourDigits.warning" = "Solo se guardan los últimos 4 dígitos.";
+"form.amount" = "Monto (opcional)";
+"form.amount.a11y" = "Monto";
+"form.amount.footer" = "Deja vacío si no llevas un monto.";
+"form.currency" = "Moneda (opcional)";
+"form.currency.a11y" = "Moneda";
 "form.editTitle" = "Editar elemento";
 "form.newTitle" = "Nuevo elemento";
+"section.amount" = "Monto";
 
 /* Item types */
 "type.creditCard" = "Tarjeta de crédito";

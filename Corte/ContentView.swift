@@ -144,6 +144,11 @@ struct BillingItemRowView: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
+                if let formatted = item.formattedAmount {
+                    Text(formatted)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Text(L10n.string("daysToGo"))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)

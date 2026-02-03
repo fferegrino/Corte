@@ -30,6 +30,46 @@ enum BillingItemType: String, CaseIterable, Identifiable {
     }
 }
 
+/// Top ~10 common currencies for optional amount. Default is derived from the device region.
+enum BillingCurrency: String, CaseIterable, Identifiable {
+    case usd = "USD"
+    case eur = "EUR"
+    case gbp = "GBP"
+    case jpy = "JPY"
+    case cad = "CAD"
+    case aud = "AUD"
+    case chf = "CHF"
+    case cny = "CNY"
+    case mxn = "MXN"
+    case inr = "INR"
+
+    var id: String { rawValue }
+
+    /// Currency code for storage and display (e.g. "USD").
+    var code: String { rawValue }
+
+    /// Default currency for the device region; falls back to USD if region currency is not in the list.
+    static var defaultForRegion: BillingCurrency {
+        let regionCode = Locale.current.region?.identifier ?? "US"
+        let localeCurrency = Locale.current.currency?.identifier ?? "USD"
+        if let match = BillingCurrency.allCases.first(where: { $0.rawValue == localeCurrency }) {
+            return match
+        }
+        switch regionCode.uppercased() {
+        case "GB", "UK": return .gbp
+        case "JP": return .jpy
+        case "CA": return .cad
+        case "AU": return .aud
+        case "CH": return .chf
+        case "CN": return .cny
+        case "MX": return .mxn
+        case "IN": return .inr
+        case "AT", "BE", "DE", "ES", "FI", "FR", "IE", "IT", "NL", "PT", "EU": return .eur
+        default: return .usd
+        }
+    }
+}
+
 enum BillingCategory: String, CaseIterable, Identifiable {
     case streaming = "Streaming"
     case membership = "Membership"
@@ -60,6 +100,8 @@ final class BillingItem {
     var cutoffDayOfMonth: Int  // credit card only; 0 when subscription
     var paymentDeadlineDayOfMonth: Int  // credit card only; 0 when subscription
     var lastFourDigits: String?  // credit card only; optional, max 4 digits
+    var amount: Double?  // optional money amount
+    var currencyCode: String?  // optional, e.g. "USD"
 
     init(
         itemType: BillingItemType,
@@ -69,7 +111,9 @@ final class BillingItem {
         chargeDayOfMonth: Int,
         cutoffDayOfMonth: Int = 0,
         paymentDeadlineDayOfMonth: Int = 0,
-        lastFourDigits: String? = nil
+        lastFourDigits: String? = nil,
+        amount: Double? = nil,
+        currencyCode: String? = nil
     ) {
         self.itemType = itemType.rawValue
         self.name = name
@@ -82,6 +126,8 @@ final class BillingItem {
             let digits = s.filter(\.isNumber)
             return digits.isEmpty ? nil : String(digits.prefix(4))
         }
+        self.amount = amount
+        self.currencyCode = currencyCode
     }
 
     var type: BillingItemType {
@@ -110,6 +156,24 @@ final class BillingItem {
         case 1: return L10n.string("daysToGo.tomorrow")
         default: return L10n.format("daysToGo.format", daysUntilNextCharge)
         }
+    }
+
+    /// Optional currency as enum when code matches a known currency.
+    var currency: BillingCurrency? {
+        guard let code = currencyCode else { return nil }
+        return BillingCurrency(rawValue: code)
+    }
+
+    /// Formatted amount with currency for display, or nil if amount/currency not set.
+    var formattedAmount: String? {
+        guard let amount = amount else { return nil }
+        let code = currencyCode ?? BillingCurrency.defaultForRegion.rawValue
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = code
+        formatter.maximumFractionDigits = 2
+        formatter.minimumFractionDigits = 0
+        return formatter.string(from: NSNumber(value: amount))
     }
 
     /// Short summary for list row: e.g. "Charge day 15" or "Cutoff 5, Due 20".

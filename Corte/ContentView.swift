@@ -13,8 +13,9 @@ struct ContentView: View {
     @Query(sort: \BillingItem.name) private var items: [BillingItem]
     @State private var showingAddSheet = false
 
-    private var upcomingEvents: [BillingEvent] {
-        upcomingBillingEvents(from: items, withinDayCount: 14)
+    /// Items ordered by next due date (closest deadline first).
+    private var itemsSortedByDeadline: [BillingItem] {
+        items.sorted { $0.daysUntilNextCharge < $1.daysUntilNextCharge }
     }
 
     var body: some View {
@@ -24,16 +25,8 @@ struct ContentView: View {
                     EmptyBillingStateView(onAdd: { showingAddSheet = true })
                 } else {
                     List {
-                        if !upcomingEvents.isEmpty {
-                            Section(L10n.string("section.upcoming")) {
-                                ForEach(upcomingEvents) { event in
-                                    UpcomingEventRowView(event: event)
-                                }
-                            }
-                        }
-
-                        Section(L10n.string("section.allItems")) {
-                            ForEach(items, id: \.persistentModelID) { item in
+                        Section() {
+                            ForEach(itemsSortedByDeadline, id: \.persistentModelID) { item in
                                 NavigationLink {
                                     BillingItemDetailView(item: item)
                                 } label: {
@@ -74,8 +67,9 @@ struct ContentView: View {
 
     private func deleteItems(offsets: IndexSet) {
         withAnimation {
+            let sorted = itemsSortedByDeadline
             for index in offsets {
-                modelContext.delete(items[index])
+                modelContext.delete(sorted[index])
             }
         }
     }
@@ -138,9 +132,9 @@ struct BillingItemRowView: View {
                 Text(item.category)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(item.nextDueSummary)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+//                Text(item.nextDueSummary)
+//                    .font(.caption2)
+//                    .foregroundStyle(.tertiary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
@@ -152,13 +146,13 @@ struct BillingItemRowView: View {
                                 .foregroundStyle(.orange)
                         }
                         Text(formatted)
-                            .font(.caption)
+                            .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
                 }
-                Text(L10n.string("daysToGo"))
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+//                Text(L10n.string("daysToGo"))
+//                    .font(.caption2)
+//                    .foregroundStyle(.tertiary)
                 Text(item.daysToGoDisplayText)
                     .font(.caption)
                     .foregroundStyle(.secondary)

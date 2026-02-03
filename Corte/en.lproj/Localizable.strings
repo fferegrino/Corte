@@ -8,6 +8,7 @@
 "section.creditCard" = "Credit card";
 
 /* Actions */
+"item.edit" = "Edit";
 "addItem" = "Add Item";
 "addItem.a11y" = "Add billing item";
 "editList" = "Edit list";

@@ -24,9 +24,6 @@ struct BillingItemFormView: View {
     @State private var lastFourDigits: String = ""
     @State private var lastFourDigitsWarning: Bool = false
 
-    static var formOpacity: Double = 0.8
-    static var backgroundOpacity: Double = 0.6
-
     private var isEditing: Bool { item != nil }
 
     private var accentColor: Color {
@@ -35,20 +32,20 @@ struct BillingItemFormView: View {
     
     private var tintColor: Color {
         colorScheme == .dark
-        ? accentColor.lighter(by: 0.5)
-        : accentColor.darker(by: 0.5)
+            ? accentColor.lighter(by: BillingFormTheme.tintAmount)
+            : accentColor.darker(by: BillingFormTheme.tintAmount)
     }
 
     private var formColor: Color {
         colorScheme == .dark
-            ? accentColor.darker(by: Self.formOpacity)
-            : accentColor.lighter(by: Self.formOpacity)
+            ? accentColor.darker(by: BillingFormTheme.formOpacity)
+            : accentColor.lighter(by: BillingFormTheme.formOpacity)
     }
 
     private var backgroundColor: Color {
         colorScheme == .dark
-            ? accentColor.darker(by: Self.backgroundOpacity)
-            : accentColor.lighter(by: Self.backgroundOpacity)
+            ? accentColor.darker(by: BillingFormTheme.backgroundOpacity)
+            : accentColor.lighter(by: BillingFormTheme.backgroundOpacity)
     }
 
     var body: some View {

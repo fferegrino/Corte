@@ -35,7 +35,7 @@ struct ContentView: View {
                         Section(L10n.string("section.allItems")) {
                             ForEach(items, id: \.persistentModelID) { item in
                                 NavigationLink {
-                                    BillingItemFormView(item: item)
+                                    BillingItemDetailView(item: item)
                                 } label: {
                                     BillingItemRowView(item: item)
                                 }

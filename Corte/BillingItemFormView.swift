@@ -73,13 +73,15 @@ struct BillingItemFormView: View {
                     TextField(L10n.string("form.name"), text: $name)
                         .accessibilityLabel(L10n.string("form.name.a11y"))
                         .listRowBackground(formColor)
-                    Picker(L10n.string("form.category"), selection: $category) {
-                        ForEach(BillingCategory.allCases) { cat in
-                            Text(cat.localizedName).tag(cat.rawValue)
+                    if itemType != .creditCard {
+                        Picker(L10n.string("form.category"), selection: $category) {
+                            ForEach(BillingCategory.allCases) { cat in
+                                Text(cat.localizedName).tag(cat.rawValue)
+                            }
                         }
+                        .accessibilityLabel(L10n.string("form.category"))
+                        .listRowBackground(formColor)
                     }
-                    .accessibilityLabel(L10n.string("form.category"))
-                    .listRowBackground(formColor)
 
                     HStack {
                         ColorPalettePicker(selection: $colorHex)
@@ -88,39 +90,17 @@ struct BillingItemFormView: View {
                     .accessibilityLabel(L10n.string("form.color"))
                     .listRowBackground(formColor)
 
-                    Picker(L10n.string("form.chargeDay"), selection: $chargeDayOfMonth) {
-                        ForEach(1...31, id: \.self) { day in
-                            Text("\(day)").tag(day)
+                    if itemType == .subscription {
+                        Picker(L10n.string("form.chargeDay"), selection: $chargeDayOfMonth) {
+                            ForEach(1...31, id: \.self) { day in
+                                Text("\(day)").tag(day)
+                            }
                         }
-                    }
-                    .accessibilityLabel(L10n.string("form.chargeDay.a11y"))
-                    .listRowBackground(formColor)
-                } header: {
-                    Text(L10n.string("section.details"))
-                        .foregroundStyle(accentColor)
-                }
-
-                Section {
-                    TextField(L10n.string("form.amount"), text: $amountText)
-                        .keyboardType(.decimalPad)
-                        .accessibilityLabel(L10n.string("form.amount.a11y"))
+                        .accessibilityLabel(L10n.string("form.chargeDay.a11y"))
                         .listRowBackground(formColor)
-                    Picker(L10n.string("form.currency"), selection: $currencyCode) {
-                        ForEach(BillingCurrency.allCases) { curr in
-                            Text(curr.rawValue).tag(curr.rawValue)
-                        }
                     }
-                    .accessibilityLabel(L10n.string("form.currency.a11y"))
-                    .listRowBackground(formColor)
-                } header: {
-                    Text(L10n.string("section.amount"))
-                        .foregroundStyle(accentColor)
-                } footer: {
-                    Text(L10n.string("form.amount.footer"))
-                }
 
-                if itemType == .creditCard {
-                    Section {
+                    if itemType == .creditCard {
                         TextField(L10n.string("form.lastFourDigits"), text: $lastFourDigits)
                             .keyboardType(.numberPad)
                             .onChange(of: lastFourDigits) { _, newValue in
@@ -155,10 +135,29 @@ struct BillingItemFormView: View {
                         }
                         .accessibilityLabel(L10n.string("form.paymentDueDay.a11y"))
                         .listRowBackground(formColor)
-                    } header: {
-                        Text(L10n.string("section.creditCard"))
-                            .foregroundStyle(accentColor)
                     }
+                } header: {
+                    Text(L10n.string("section.details"))
+                        .foregroundStyle(accentColor)
+                }
+
+                Section {
+                    TextField(L10n.string("form.amount"), text: $amountText)
+                        .keyboardType(.decimalPad)
+                        .accessibilityLabel(L10n.string("form.amount.a11y"))
+                        .listRowBackground(formColor)
+                    Picker(L10n.string("form.currency"), selection: $currencyCode) {
+                        ForEach(BillingCurrency.allCases) { curr in
+                            Text(curr.rawValue).tag(curr.rawValue)
+                        }
+                    }
+                    .accessibilityLabel(L10n.string("form.currency.a11y"))
+                    .listRowBackground(formColor)
+                } header: {
+                    Text(L10n.string("section.amount"))
+                        .foregroundStyle(accentColor)
+                } footer: {
+                    Text(L10n.string("form.amount.footer"))
                 }
             }
             .scrollContentBackground(.hidden)
@@ -167,6 +166,11 @@ struct BillingItemFormView: View {
             )
             .navigationTitle(isEditing ? L10n.string("form.editTitle") : L10n.string("form.newTitle"))
             .onAppear { loadFromItem() }
+            .onChange(of: itemType) { _, newValue in
+                if newValue == .creditCard {
+                    category = BillingCategory.creditCard.rawValue
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.string("cancel")) { dismiss() }
@@ -197,7 +201,7 @@ struct BillingItemFormView: View {
         }
         itemType = item.type
         name = item.name
-        category = item.category
+        category = item.type == .creditCard ? BillingCategory.creditCard.rawValue : item.category
         colorHex = item.colorHex
         chargeDayOfMonth = item.chargeDayOfMonth
         cutoffDayOfMonth = item.cutoffDayOfMonth > 0 ? item.cutoffDayOfMonth : 1
@@ -220,11 +224,12 @@ struct BillingItemFormView: View {
         let parsedAmount = Double(amountText.trimmingCharacters(in: .whitespacesAndNewlines))
         let savedAmount = parsedAmount.map { $0 >= 0 ? $0 : nil } ?? nil
         let savedCurrency = amountText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : currencyCode
+        let savedCategory = itemType == .creditCard ? BillingCategory.creditCard.rawValue : category
 
         if let existing = item {
             existing.itemType = itemType.rawValue
             existing.name = trimmedName
-            existing.category = category
+            existing.category = savedCategory
             existing.colorHex = colorHex
             existing.chargeDayOfMonth = min(31, max(1, chargeDayOfMonth))
             existing.cutoffDayOfMonth = itemType == .creditCard ? min(31, max(1, cutoffDayOfMonth)) : 0
@@ -242,7 +247,7 @@ struct BillingItemFormView: View {
             let newItem = BillingItem(
                 itemType: itemType,
                 name: trimmedName,
-                category: category,
+                category: savedCategory,
                 colorHex: colorHex,
                 chargeDayOfMonth: chargeDayOfMonth,
                 cutoffDayOfMonth: itemType == .creditCard ? cutoffDayOfMonth : 0,

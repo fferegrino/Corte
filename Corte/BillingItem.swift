@@ -25,7 +25,7 @@ enum BillingItemType: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .creditCard: return "creditcard"
-        case .subscription: return "repeat"
+        case .subscription: return "person.text.rectangle"
         }
     }
 }

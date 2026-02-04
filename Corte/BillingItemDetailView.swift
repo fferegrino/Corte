@@ -5,22 +5,24 @@
 //  Created by Antonio Feregrino on 02/02/2026.
 //
 
-import SwiftUI
-import SwiftData
 import Foundation
+import SwiftData
+import SwiftUI
 import UIKit
 
 struct BillingItemDetailView: View {
     @Environment(\.colorScheme) private var colorScheme
     let item: BillingItem
-    @State private var scheduledNotifications: [ScheduledBillingNotification] = []
+    @State private var scheduledNotifications: [ScheduledBillingNotification] =
+        []
 
     private var categoryDisplayName: String {
         BillingCategory(rawValue: item.category)?.localizedName ?? item.category
     }
 
     private var accentColor: Color {
-        Color(hex: item.colorHex) ?? Color(hex: BillingItemColors.defaultHex) ?? .gray
+        Color(hex: item.colorHex) ?? Color(hex: BillingItemColors.defaultHex)
+            ?? .gray
     }
 
     private var formColor: Color {
@@ -38,90 +40,145 @@ struct BillingItemDetailView: View {
     var body: some View {
         List {
             Section(L10n.string("section.details")) {
-                LabeledContent(L10n.string("section.type"), value: item.uniqueID)
-                    .listRowBackground(formColor)
-                LabeledContent(L10n.string("section.type"), value: item.type.displayName)
-                    .listRowBackground(formColor)
-                LabeledContent(L10n.string("form.category"), value: categoryDisplayName)
-                    .listRowBackground(formColor)
-//                LabeledContent(L10n.string("form.color")) {
-//                    HStack(spacing: 6) {
-//                        RoundedRectangle(cornerRadius: 4)
-//                            .fill(accentColor)
-//                            .frame(width: 24, height: 24)
-//                        Text(item.colorHex)
-//                            .font(.caption)
-//                            .foregroundStyle(.secondary)
-//                    }
-//                }
+                LabeledContent(
+                    L10n.string("form.category"),
+                    value: categoryDisplayName
+                )
                 .listRowBackground(formColor)
-                LabeledContent(L10n.string("form.chargeDay"), value: "\(item.chargeDayOfMonth)")
+                .listRowBackground(formColor)
+                if !item.isCreditCard {
+
+                    LabeledContent(
+                        L10n.string("form.chargeDay"),
+                        value: "\(item.chargeDayOfMonth)"
+                    )
                     .listRowBackground(formColor)
-                LabeledContent(L10n.string("daysToGo"), value: item.daysToGoDisplayText)
-                    .listRowBackground(formColor)
-                LabeledContent(L10n.string("form.amount"), value: item.formattedAmount ?? L10n.string("form.amount.empty"))
-                    .listRowBackground(formColor)
-                if let updated = item.amountLastUpdatedAt {
-                    LabeledContent(L10n.string("form.amount.lastUpdated"), value: updated.formatted(date: .abbreviated, time: .omitted))
+                } else {
+
+                    if item.cutoffDayOfMonth > 0 {
+                        LabeledContent(
+                            L10n.string("form.cutoffDay"),
+                            value: "\(item.cutoffDayOfMonth)"
+                        )
                         .listRowBackground(formColor)
+                    }
+                    if item.paymentDeadlineDayOfMonth > 0 {
+                        LabeledContent(
+                            L10n.string("form.paymentDueDay"),
+                            value: "\(item.paymentDeadlineDayOfMonth)"
+                        )
+                        .listRowBackground(formColor)
+                    }
+                    if let lastFour = item.lastFourDigits, !lastFour.isEmpty {
+                        LabeledContent(
+                            L10n.string("form.lastFourDigits"),
+                            value: "•••• \(lastFour)"
+                        )
+                        .listRowBackground(formColor)
+                    }
+                }
+                LabeledContent(
+                    L10n.string("daysToGo"),
+                    value: item.daysToGoDisplayText
+                )
+                .listRowBackground(formColor)
+                LabeledContent(
+                    L10n.string("form.amount"),
+                    value: item.formattedAmount
+                        ?? L10n.string("form.amount.empty")
+                )
+                .listRowBackground(formColor)
+                if let updated = item.amountLastUpdatedAt {
+                    LabeledContent(
+                        L10n.string("form.amount.lastUpdated"),
+                        value: updated.formatted(
+                            date: .abbreviated,
+                            time: .omitted
+                        )
+                    )
+                    .listRowBackground(formColor)
                 }
                 if let days = item.notificationDaysBefore {
-                    let label = item.isCreditCard ? L10n.string("form.notify.beforeCutoffDay") : L10n.string("form.notify.beforeChargeDay")
-                    let value = days == 0 ? L10n.string("form.notify.sameDay") : L10n.format("form.notify.daysBefore", days)
+                    let label =
+                        item.isCreditCard
+                        ? L10n.string("form.notify.beforeCutoffDay")
+                        : L10n.string("form.notify.beforeChargeDay")
+                    let value =
+                        days == 0
+                        ? L10n.string("form.notify.sameDay")
+                        : L10n.format("form.notify.daysBefore", days)
                     LabeledContent(label, value: value)
                         .listRowBackground(formColor)
                 }
             }
 
-            if item.isCreditCard {
+            if item.isCreditCard && item.isAmountPossiblyStale {
                 Section(L10n.string("section.creditCard")) {
-                    if item.isAmountPossiblyStale {
-                        Label(L10n.string("form.amount.staleWarning"), systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                            .listRowBackground(formColor)
-                    }
-                    if item.cutoffDayOfMonth > 0 {
-                        LabeledContent(L10n.string("form.cutoffDay"), value: "\(item.cutoffDayOfMonth)")
-                            .listRowBackground(formColor)
-                    }
-                    if item.paymentDeadlineDayOfMonth > 0 {
-                        LabeledContent(L10n.string("form.paymentDueDay"), value: "\(item.paymentDeadlineDayOfMonth)")
-                            .listRowBackground(formColor)
-                    }
-                    if let lastFour = item.lastFourDigits, !lastFour.isEmpty {
-                        LabeledContent(L10n.string("form.lastFourDigits"), value: "•••• \(lastFour)")
-                            .listRowBackground(formColor)
-                    }
+                    Label(
+                        L10n.string("form.amount.staleWarning"),
+                        systemImage: "exclamationmark.triangle.fill"
+                    )
+                    .foregroundStyle(.orange)
+                    .listRowBackground(formColor)
+
                 }
             }
 
-            if !scheduledNotifications.isEmpty {
-                Section(L10n.string("section.scheduledReminders")) {
+            Section(L10n.string("section.scheduledReminders")) {
+                if !scheduledNotifications.isEmpty {
                     ForEach(scheduledNotifications) { notification in
-                        ScheduledNotificationRow(notification: notification, formColor: formColor)
+                        ScheduledNotificationRow(
+                            notification: notification,
+                            formColor: formColor
+                        )
+                    }
+                } else {
+                    Section {
+                        Text(L10n.string("section.scheduledReminders.empty"))
+                            .listRowBackground(formColor)
                     }
                 }
             }
         }
         .scrollContentBackground(.hidden)
         .task {
-            scheduledNotifications = await BillingNotificationService.pendingNotifications(for: item)
+            scheduledNotifications =
+                await BillingNotificationService.pendingNotifications(for: item)
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+        .onReceive(
+            NotificationCenter.default.publisher(
+                for: UIApplication.willEnterForegroundNotification
+            )
+        ) { _ in
             Task {
-                scheduledNotifications = await BillingNotificationService.pendingNotifications(for: item)
+                scheduledNotifications =
+                    await BillingNotificationService.pendingNotifications(
+                        for: item
+                    )
             }
         }
         .background(backgroundColor)
-        .navigationTitle(item.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                HStack(spacing: 8) {
+                    Image(systemName: item.type.systemImage)
+                        .font(.title2)
+                    Text(
+                        item.name.isEmpty
+                            ? String(localized: "Barcode Details") : item.name
+                    )
+                    .font(.title2)
+                    .fontWeight(.semibold)
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
                     BillingItemFormView(item: item)
                 } label: {
-                    Text(L10n.string("item.edit"))
+                    Label(L10n.string("item.edit"), systemImage: "pencil")
                 }
+
             }
         }
         .tint(accentColor)
@@ -135,7 +192,8 @@ private struct ScheduledNotificationRow: View {
     let formColor: Color
 
     private var kindLabel: String {
-        notification.kind == "cutoff" ? L10n.string("event.cutoff") : L10n.string("event.charge")
+        notification.kind == "cutoff"
+            ? L10n.string("event.cutoff") : L10n.string("event.charge")
     }
 
     var body: some View {
@@ -148,9 +206,12 @@ private struct ScheduledNotificationRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text(notification.fireDate, format: .dateTime.month(.abbreviated).day().hour().minute())
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text(
+                notification.fireDate,
+                format: .dateTime.month(.abbreviated).day().hour().minute()
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
         .listRowBackground(formColor)
     }

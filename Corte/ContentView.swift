@@ -59,6 +59,7 @@ struct ContentView: View {
                 BillingItemFormView(item: nil)
             }
             .onAppear {
+                backfillStableIdsIfNeeded(items: items)
                 Task {
                     await BillingNotificationService.scheduleNextMonthIfNeeded(items: items)
                 }
@@ -67,6 +68,16 @@ struct ContentView: View {
             Text(L10n.string("selectItem"))
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// Assigns stableId to any item that doesn't have one (e.g. created before stableId existed), then saves.
+    private func backfillStableIdsIfNeeded(items: [BillingItem]) {
+        let needsId = items.filter { $0.stableId == nil }
+        guard !needsId.isEmpty else { return }
+        for item in needsId {
+            item.stableId = UUID()
+        }
+        try? modelContext.save()
     }
 
     private func deleteItems(offsets: IndexSet) {

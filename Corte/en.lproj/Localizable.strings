@@ -7,6 +7,7 @@
 "section.details" = "Details";
 "section.creditCard" = "Credit card";
 "section.scheduledReminders" = "Scheduled reminders";
+"section.scheduledReminders.empty" = "No reminder set";
 
 /* Actions */
 "item.edit" = "Edit";

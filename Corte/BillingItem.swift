@@ -105,6 +105,8 @@ final class BillingItem {
     var amountLastUpdatedAt: Date?  // when amount was last changed (for stale hint on credit cards)
     /// nil = notifications off; 0 = same day; 1 = 1 day before; clamped 0–30.
     var notificationDaysBefore: Int?
+    /// Stable unique ID for notifications and identity; set at creation, persists across saves.
+    var stableId: UUID?
 
     init(
         itemType: BillingItemType,
@@ -139,6 +141,7 @@ final class BillingItem {
         } else {
             self.notificationDaysBefore = nil
         }
+        self.stableId = UUID()
     }
 
     var type: BillingItemType {
@@ -222,8 +225,9 @@ private enum PersistentIDEncoding {
 }
 
 extension BillingItem {
-    /// Stable string representation of this model’s persistent ID (deterministic encoding).
+    /// Stable string identifier for this item (notifications, identity). Prefers stored UUID; falls back to encoded persistent ID for existing records that don't have one yet.
     var uniqueID: String {
-        (try? PersistentIDEncoding.encoder.encode(persistentModelID)).map { $0.base64EncodedString() } ?? "problem"
+        if let id = stableId { return id.uuidString }
+        return (try? PersistentIDEncoding.encoder.encode(persistentModelID)).map { $0.base64EncodedString() } ?? "problem"
     }
 }

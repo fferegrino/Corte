@@ -11,7 +11,8 @@ import SwiftUI
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \BillingItem.name) private var items: [BillingItem]
-    @State private var showingAddSheet = false
+    /// When non-nil, the add-item sheet is presented for this type (credit card or subscription).
+    @State private var addSheetType: BillingItemType?
 
     /// Items ordered by next due date (closest deadline first).
     private var itemsSortedByDeadline: [BillingItem] {
@@ -22,7 +23,7 @@ struct ContentView: View {
         NavigationSplitView {
             Group {
                 if items.isEmpty {
-                    EmptyBillingStateView(onAdd: { showingAddSheet = true })
+                    EmptyBillingStateView(onAddWithType: { addSheetType = $0 })
                 } else {
                     List {
                         ForEach(itemsSortedByDeadline, id: \.persistentModelID)
@@ -47,16 +48,25 @@ struct ContentView: View {
             .navigationTitle(L10n.string("billing.title"))
             .toolbar {
                 ToolbarItem {
-                    Button {
-                        showingAddSheet = true
+                    Menu {
+                        Button {
+                            addSheetType = .subscription
+                        } label: {
+                            Label(L10n.string("type.subscription"), systemImage: BillingItemType.subscription.systemImage)
+                        }
+                        Button {
+                            addSheetType = .creditCard
+                        } label: {
+                            Label(L10n.string("type.creditCard"), systemImage: BillingItemType.creditCard.systemImage)
+                        }
                     } label: {
                         Label(L10n.string("addItem"), systemImage: "plus")
                     }
                     .accessibilityLabel(L10n.string("addItem.a11y"))
                 }
             }
-            .sheet(isPresented: $showingAddSheet) {
-                BillingItemFormView(item: nil)
+            .sheet(item: $addSheetType) { type in
+                BillingItemFormView(item: nil, initialItemType: type)
             }
             .onAppear {
                 backfillStableIdsIfNeeded(items: items)
@@ -95,7 +105,7 @@ struct ContentView: View {
 // MARK: - Supporting views
 
 struct EmptyBillingStateView: View {
-    var onAdd: () -> Void
+    var onAddWithType: (BillingItemType) -> Void
 
     var body: some View {
         ContentUnavailableView {
@@ -103,8 +113,21 @@ struct EmptyBillingStateView: View {
         } description: {
             Text(L10n.string("empty.description"))
         } actions: {
-            Button(L10n.string("addItem"), action: onAdd)
-                .buttonStyle(.borderedProminent)
+            Menu {
+                Button {
+                    onAddWithType(.subscription)
+                } label: {
+                    Label(L10n.string("type.subscription"), systemImage: BillingItemType.subscription.systemImage)
+                }
+                Button {
+                    onAddWithType(.creditCard)
+                } label: {
+                    Label(L10n.string("type.creditCard"), systemImage: BillingItemType.creditCard.systemImage)
+                }
+            } label: {
+                Text(L10n.string("addItem"))
+            }
+            .buttonStyle(.borderedProminent)
         }
     }
 }
@@ -198,7 +221,7 @@ struct BillingItemRowView: View {
 }
 
 #Preview("Empty state") {
-    EmptyBillingStateView(onAdd: {})
+    EmptyBillingStateView(onAddWithType: { _ in })
 }
 
 #Preview("Upcoming row") {

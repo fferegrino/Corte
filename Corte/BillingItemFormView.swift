@@ -13,6 +13,8 @@ struct BillingItemFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     var item: BillingItem?
+    /// When adding a new item, if set the form opens with this type and the type picker is hidden.
+    var initialItemType: BillingItemType? = nil
 
     @State private var itemType: BillingItemType = .subscription
     @State private var name: String = ""
@@ -65,7 +67,7 @@ struct BillingItemFormView: View {
 
     var body: some View {
         let formContent = Form {
-            if !isEditing {
+            if !isEditing && initialItemType == nil {
                 Section {
                     Picker(L10n.string("form.kind"), selection: $itemType) {
                         ForEach(BillingItemType.allCases) { type in
@@ -218,7 +220,10 @@ struct BillingItemFormView: View {
         .background(backgroundColor)
         .navigationTitle(
             isEditing
-                ? L10n.string("form.editTitle") : L10n.string("form.newTitle")
+                ? L10n.string("form.editTitle")
+                : (itemType == .creditCard
+                    ? L10n.string("form.newTitle.creditCard")
+                    : L10n.string("form.newTitle.subscription"))
         )
         .onAppear {
             if item != nil {
@@ -259,9 +264,13 @@ struct BillingItemFormView: View {
 
     private func loadFromItem() {
         guard let item = item else {
-            itemType = .subscription
+            itemType = initialItemType ?? .subscription
+            if itemType == .creditCard {
+                category = BillingCategory.creditCard.rawValue
+            } else {
+                category = BillingCategory.other.rawValue
+            }
             name = ""
-            category = BillingCategory.other.rawValue
             colorHex = BillingItemColors.defaultHex
             chargeDayOfMonth = 15
             cutoffDayOfMonth = 1

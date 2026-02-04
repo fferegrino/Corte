@@ -47,6 +47,8 @@
 "form.currency.a11y" = "Currency";
 "form.editTitle" = "Edit Item";
 "form.newTitle" = "New Item";
+"form.newTitle.creditCard" = "New credit card";
+"form.newTitle.subscription" = "New subscription";
 "section.amount" = "Amount";
 "section.notifications" = "Notifications";
 

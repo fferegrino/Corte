@@ -7,6 +7,8 @@
 
 import SwiftUI
 import SwiftData
+import Foundation
+import SwiftData
 
 struct BillingItemDetailView: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -35,6 +37,8 @@ struct BillingItemDetailView: View {
     var body: some View {
         List {
             Section(L10n.string("section.details")) {
+                LabeledContent(L10n.string("section.type"), value: item.uniqueID)
+                    .listRowBackground(formColor)
                 LabeledContent(L10n.string("section.type"), value: item.type.displayName)
                     .listRowBackground(formColor)
                 LabeledContent(L10n.string("form.category"), value: categoryDisplayName)

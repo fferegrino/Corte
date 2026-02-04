@@ -202,3 +202,20 @@ final class BillingItem {
         return L10n.format("summary.chargeDay", chargeDayOfMonth)
     }
 }
+
+// MARK: - Stable identity
+
+private enum PersistentIDEncoding {
+    static let encoder: JSONEncoder = {
+        var e = JSONEncoder()
+        e.outputFormatting = .sortedKeys
+        return e
+    }()
+}
+
+extension BillingItem {
+    /// Stable string representation of this model’s persistent ID (deterministic encoding).
+    var uniqueID: String {
+        (try? PersistentIDEncoding.encoder.encode(persistentModelID)).map { $0.base64EncodedString() } ?? "problem"
+    }
+}

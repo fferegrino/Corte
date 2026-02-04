@@ -8,11 +8,12 @@
 import SwiftUI
 import SwiftData
 import Foundation
-import SwiftData
+import UIKit
 
 struct BillingItemDetailView: View {
     @Environment(\.colorScheme) private var colorScheme
     let item: BillingItem
+    @State private var scheduledNotifications: [ScheduledBillingNotification] = []
 
     private var categoryDisplayName: String {
         BillingCategory(rawValue: item.category)?.localizedName ?? item.category
@@ -64,6 +65,12 @@ struct BillingItemDetailView: View {
                     LabeledContent(L10n.string("form.amount.lastUpdated"), value: updated.formatted(date: .abbreviated, time: .omitted))
                         .listRowBackground(formColor)
                 }
+                if let days = item.notificationDaysBefore {
+                    let label = item.isCreditCard ? L10n.string("form.notify.beforeCutoffDay") : L10n.string("form.notify.beforeChargeDay")
+                    let value = days == 0 ? L10n.string("form.notify.sameDay") : L10n.format("form.notify.daysBefore", days)
+                    LabeledContent(label, value: value)
+                        .listRowBackground(formColor)
+                }
             }
 
             if item.isCreditCard {
@@ -87,8 +94,24 @@ struct BillingItemDetailView: View {
                     }
                 }
             }
+
+            if !scheduledNotifications.isEmpty {
+                Section(L10n.string("section.scheduledReminders")) {
+                    ForEach(scheduledNotifications) { notification in
+                        ScheduledNotificationRow(notification: notification, formColor: formColor)
+                    }
+                }
+            }
         }
         .scrollContentBackground(.hidden)
+        .task {
+            scheduledNotifications = await BillingNotificationService.pendingNotifications(for: item)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            Task {
+                scheduledNotifications = await BillingNotificationService.pendingNotifications(for: item)
+            }
+        }
         .background(backgroundColor)
         .navigationTitle(item.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -102,6 +125,34 @@ struct BillingItemDetailView: View {
             }
         }
         .tint(accentColor)
+    }
+}
+
+// MARK: - Scheduled notification row
+
+private struct ScheduledNotificationRow: View {
+    let notification: ScheduledBillingNotification
+    let formColor: Color
+
+    private var kindLabel: String {
+        notification.kind == "cutoff" ? L10n.string("event.cutoff") : L10n.string("event.charge")
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(kindLabel)
+                    .font(.subheadline.weight(.medium))
+                Text(notification.body)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(notification.fireDate, format: .dateTime.month(.abbreviated).day().hour().minute())
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .listRowBackground(formColor)
     }
 }
 

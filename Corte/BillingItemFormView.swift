@@ -26,8 +26,16 @@ struct BillingItemFormView: View {
     @State private var amountText: String = ""
     @State private var currencyCode: String = BillingCurrency.defaultForRegion.rawValue
     @State private var hasLoadedInitialState = false
+    @State private var notificationDaysBefore: Int? = nil
 
     private var isEditing: Bool { item != nil }
+
+    private static let notifyOptions: [(Int?, String)] = {
+        let off = (nil as Int?, L10n.string("form.notify.off"))
+        let sameDay = (0, L10n.string("form.notify.sameDay"))
+        let days = (1...14).map { ($0, L10n.format("form.notify.daysBefore", $0)) }
+        return [off, sameDay] + days
+    }()
 
     private var accentColor: Color {
         Color(hex: colorHex) ?? Color(hex: BillingItemColors.defaultHex) ?? .gray
@@ -159,6 +167,21 @@ struct BillingItemFormView: View {
                 } footer: {
                     Text(L10n.string("form.amount.footer"))
                 }
+
+                Section {
+                    Picker(L10n.string("form.notifyDaysBefore"), selection: $notificationDaysBefore) {
+                        ForEach(Array(Self.notifyOptions.enumerated()), id: \.offset) { _, pair in
+                            Text(pair.1).tag(pair.0 as Int?)
+                        }
+                    }
+                    .accessibilityLabel(itemType == .creditCard ? L10n.string("form.notify.beforeCutoffDay") : L10n.string("form.notify.beforeChargeDay"))
+                    .listRowBackground(formColor)
+                } header: {
+                    Text(L10n.string("section.notifications"))
+                        .foregroundStyle(accentColor)
+                } footer: {
+                    Text(itemType == .creditCard ? L10n.string("form.notify.beforeCutoffDay") : L10n.string("form.notify.beforeChargeDay"))
+                }
             }
             .scrollContentBackground(.hidden)
             .background(backgroundColor)
@@ -210,6 +233,7 @@ struct BillingItemFormView: View {
             lastFourDigitsWarning = false
             amountText = ""
             currencyCode = BillingCurrency.defaultForRegion.rawValue
+            notificationDaysBefore = nil
             return
         }
         itemType = item.type
@@ -227,6 +251,7 @@ struct BillingItemFormView: View {
             amountText = ""
         }
         currencyCode = item.currencyCode ?? BillingCurrency.defaultForRegion.rawValue
+        notificationDaysBefore = item.notificationDaysBefore
     }
 
     private func save() {
@@ -240,6 +265,8 @@ struct BillingItemFormView: View {
         let savedCurrency = amountText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : currencyCode
         let savedCategory = itemType == .creditCard ? BillingCategory.creditCard.rawValue : category
 
+        let savedNotifyDays = notificationDaysBefore.map { min(30, max(0, $0)) }
+        var savedItem: BillingItem?
         if let existing = item {
             existing.itemType = itemType.rawValue
             existing.name = trimmedName
@@ -252,11 +279,13 @@ struct BillingItemFormView: View {
             let amountChanged = existing.amount != savedAmount
             existing.amount = savedAmount
             existing.currencyCode = savedCurrency
+            existing.notificationDaysBefore = savedNotifyDays
             if savedAmount == nil {
                 existing.amountLastUpdatedAt = nil
             } else if amountChanged {
                 existing.amountLastUpdatedAt = Date()
             }
+            savedItem = existing
         } else {
             let newItem = BillingItem(
                 itemType: itemType,
@@ -269,14 +298,23 @@ struct BillingItemFormView: View {
                 lastFourDigits: itemType == .creditCard ? savedLastFour : nil,
                 amount: savedAmount,
                 currencyCode: savedCurrency,
-                amountLastUpdatedAt: savedAmount != nil ? Date() : nil
+                amountLastUpdatedAt: savedAmount != nil ? Date() : nil,
+                notificationDaysBefore: savedNotifyDays
             )
             modelContext.insert(newItem)
+            savedItem = newItem
         }
         do {
             try modelContext.save()
         } catch {
             // Persistence may auto-save; ensure dismiss still happens
+        }
+        if let saved = savedItem {
+            let descriptor = FetchDescriptor<BillingItem>(sortBy: [SortDescriptor(\.name)])
+            let allItems = (try? modelContext.fetch(descriptor)) ?? []
+            Task {
+                await BillingNotificationService.rescheduleNotifications(for: saved, allItems: allItems)
+            }
         }
         DispatchQueue.main.async {
             dismiss()

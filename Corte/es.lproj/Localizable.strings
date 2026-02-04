@@ -6,6 +6,7 @@
 "section.type" = "Tipo";
 "section.details" = "Detalles";
 "section.creditCard" = "Tarjeta de crédito";
+"section.scheduledReminders" = "Recordatorios programados";
 
 /* Actions */
 "item.edit" = "Editar";
@@ -46,6 +47,21 @@
 "form.editTitle" = "Editar elemento";
 "form.newTitle" = "Nuevo elemento";
 "section.amount" = "Monto";
+"section.notifications" = "Notificaciones";
+
+/* Notifications (form) */
+"form.notifyDaysBefore" = "Avisar";
+"form.notify.off" = "Desactivado";
+"form.notify.sameDay" = "El mismo día";
+"form.notify.daysBefore" = "%d días antes";
+"form.notify.beforeChargeDay" = "Antes del día de cargo";
+"form.notify.beforeCutoffDay" = "Antes del día de corte";
+
+/* Notifications (content) */
+"notification.charge.today" = "El cargo es hoy.";
+"notification.charge.days" = "Cargo en %d días.";
+"notification.cutoff.today" = "El corte es hoy.";
+"notification.cutoff.days" = "Corte en %d días.";
 
 /* Item types */
 "type.creditCard" = "Tarjeta de crédito";

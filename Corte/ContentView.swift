@@ -58,6 +58,11 @@ struct ContentView: View {
             .sheet(isPresented: $showingAddSheet) {
                 BillingItemFormView(item: nil)
             }
+            .onAppear {
+                Task {
+                    await BillingNotificationService.scheduleNextMonthIfNeeded(items: items)
+                }
+            }
         } detail: {
             Text(L10n.string("selectItem"))
                 .foregroundStyle(.secondary)
@@ -68,7 +73,9 @@ struct ContentView: View {
         withAnimation {
             let sorted = itemsSortedByDeadline
             for index in offsets {
-                modelContext.delete(sorted[index])
+                let itemToDelete = sorted[index]
+                BillingNotificationService.removePendingNotifications(for: itemToDelete)
+                modelContext.delete(itemToDelete)
             }
         }
     }

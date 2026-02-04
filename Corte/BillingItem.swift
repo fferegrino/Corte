@@ -103,6 +103,8 @@ final class BillingItem {
     var amount: Double?  // optional money amount
     var currencyCode: String?  // optional, e.g. "USD"
     var amountLastUpdatedAt: Date?  // when amount was last changed (for stale hint on credit cards)
+    /// nil = notifications off; 0 = same day; 1 = 1 day before; clamped 0–30.
+    var notificationDaysBefore: Int?
 
     init(
         itemType: BillingItemType,
@@ -115,7 +117,8 @@ final class BillingItem {
         lastFourDigits: String? = nil,
         amount: Double? = nil,
         currencyCode: String? = nil,
-        amountLastUpdatedAt: Date? = nil
+        amountLastUpdatedAt: Date? = nil,
+        notificationDaysBefore: Int? = nil
     ) {
         self.itemType = itemType.rawValue
         self.name = name
@@ -131,6 +134,11 @@ final class BillingItem {
         self.amount = amount
         self.currencyCode = currencyCode
         self.amountLastUpdatedAt = amountLastUpdatedAt
+        if let days = notificationDaysBefore {
+            self.notificationDaysBefore = min(30, max(0, days))
+        } else {
+            self.notificationDaysBefore = nil
+        }
     }
 
     var type: BillingItemType {

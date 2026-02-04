@@ -6,6 +6,7 @@
 "section.type" = "Type";
 "section.details" = "Details";
 "section.creditCard" = "Credit card";
+"section.scheduledReminders" = "Scheduled reminders";
 
 /* Actions */
 "item.edit" = "Edit";
@@ -46,6 +47,21 @@
 "form.editTitle" = "Edit Item";
 "form.newTitle" = "New Item";
 "section.amount" = "Amount";
+"section.notifications" = "Notifications";
+
+/* Notifications (form) */
+"form.notifyDaysBefore" = "Notify";
+"form.notify.off" = "Off";
+"form.notify.sameDay" = "Same day";
+"form.notify.daysBefore" = "%d days before";
+"form.notify.beforeChargeDay" = "Before charge day";
+"form.notify.beforeCutoffDay" = "Before cutoff day";
+
+/* Notifications (content) */
+"notification.charge.today" = "Charge is today.";
+"notification.charge.days" = "Charge in %d days.";
+"notification.cutoff.today" = "Cutoff is today.";
+"notification.cutoff.days" = "Cutoff in %d days.";
 
 /* Item types */
 "type.creditCard" = "Credit Card";

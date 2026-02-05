@@ -14,7 +14,8 @@ struct ContentView: View {
     /// When non-nil, the add-item sheet is presented for this type (credit card or subscription).
     @State private var addSheetType: BillingItemType?
     @State private var isSpendingBarExpanded = false
-    @State private var selectedItem: BillingItem?
+    /// When non-nil, navigation pushes to the detail view for this item (Hashable for navigationDestination).
+    @State private var selectedItemId: PersistentIdentifier?
 
     /// Items ordered by next due date (closest deadline first).
     private var itemsSortedByDeadline: [BillingItem] {
@@ -48,7 +49,7 @@ struct ContentView: View {
                     } else {
                         ForEach(itemsSortedByDeadline) { item in
                             Button {
-                                selectedItem = item
+                                selectedItemId = item.persistentModelID
                             } label: {
                                 BillingItemRowView(item: item)
                             }
@@ -96,6 +97,20 @@ struct ContentView: View {
                         creditCards: itemsContributingToSpending.creditCards,
                         isExpanded: $isSpendingBarExpanded
                     )
+                }
+            }
+            .navigationDestination(item: $selectedItemId) { id in
+                if let item = items.first(where: { $0.persistentModelID == id }) {
+                    BillingItemDetailView(item: item)
+                }
+            }
+            .sheet(item: $addSheetType) { type in
+                BillingItemFormView(item: nil, initialItemType: type)
+            }
+            .onAppear {
+                backfillStableIdsIfNeeded(items: items)
+                Task {
+                    await BillingNotificationService.scheduleNextMonthIfNeeded(items: items)
                 }
             }
         }

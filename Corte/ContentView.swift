@@ -13,10 +13,23 @@ struct ContentView: View {
     @Query(sort: \BillingItem.name) private var items: [BillingItem]
     /// When non-nil, the add-item sheet is presented for this type (credit card or subscription).
     @State private var addSheetType: BillingItemType?
+    @State private var isSpendingBarExpanded = false
 
     /// Items ordered by next due date (closest deadline first).
     private var itemsSortedByDeadline: [BillingItem] {
         items.sorted { $0.daysUntilNextCharge < $1.daysUntilNextCharge }
+    }
+
+    /// Items that contribute to "monthly spending": subscriptions with amount, and credit cards with non-stale amount.
+    private var itemsContributingToSpending: (subscriptions: [BillingItem], creditCards: [BillingItem]) {
+        let subs = items.filter { $0.type == .subscription && $0.amount != nil }
+        let cards = items.filter { $0.isCreditCard && $0.amount != nil && !$0.isAmountPossiblyStale }
+        return (subs, cards)
+    }
+
+    private var hasAnySpendingToShow: Bool {
+        let (subs, cards) = itemsContributingToSpending
+        return !subs.isEmpty || !cards.isEmpty
     }
 
     var body: some View {
@@ -43,6 +56,15 @@ struct ContentView: View {
                     }
                     .listSectionSpacing(.compact)
                     .accessibilityLabel(L10n.string("billing.list.a11y"))
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if hasAnySpendingToShow {
+                    MonthlySpendingBarView(
+                        subscriptions: itemsContributingToSpending.subscriptions,
+                        creditCards: itemsContributingToSpending.creditCards,
+                        isExpanded: $isSpendingBarExpanded
+                    )
                 }
             }
             .navigationTitle(L10n.string("billing.title"))
@@ -205,6 +227,150 @@ struct BillingItemRowView: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+// MARK: - Monthly spending bar
+
+struct MonthlySpendingBarView: View {
+    let subscriptions: [BillingItem]
+    let creditCards: [BillingItem]
+    @Binding var isExpanded: Bool
+
+    /// Total per currency: [currencyCode: amount].
+    private func totalByCurrency(from items: [BillingItem]) -> [String: Double] {
+        var result: [String: Double] = [:]
+        let code = BillingCurrency.defaultForRegion.rawValue
+        for item in items {
+            guard let amount = item.amount else { continue }
+            let key = item.currencyCode ?? code
+            result[key, default: 0] += amount
+        }
+        return result
+    }
+
+    private var subscriptionTotalByCurrency: [String: Double] {
+        totalByCurrency(from: subscriptions)
+    }
+
+    private var creditCardTotalByCurrency: [String: Double] {
+        totalByCurrency(from: creditCards)
+    }
+
+    /// All currencies that appear in either subscriptions or credit cards, sorted.
+    private var allCurrencies: [String] {
+        let keys = Set(subscriptionTotalByCurrency.keys).union(creditCardTotalByCurrency.keys)
+        return keys.sorted()
+    }
+
+    /// Single-line total text (e.g. "1,250.50 USD · 12.00 GBP").
+    private func totalDisplayString(totals: [String: Double]) -> String {
+        allCurrencies.compactMap { code in
+            guard let value = totals[code], value > 0 else { return nil }
+            return formatAmount(value, currencyCode: code)
+        }.joined(separator: " · ")
+    }
+
+    private var overallTotalByCurrency: [String: Double] {
+        var result: [String: Double] = [:]
+        for code in allCurrencies {
+            let sub = subscriptionTotalByCurrency[code] ?? 0
+            let card = creditCardTotalByCurrency[code] ?? 0
+            if sub + card > 0 {
+                result[code] = sub + card
+            }
+        }
+        return result
+    }
+
+    private var overallTotalDisplay: String {
+        totalDisplayString(totals: overallTotalByCurrency)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    isExpanded.toggle()
+                }
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.string("spendingBar.title"))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Text(overallTotalDisplay)
+                            .font(.headline)
+                    }
+                    Spacer()
+                    Image(systemName: isExpanded ? "chevron.down" : "chevron.up")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.string("spendingBar.title"))
+            .accessibilityHint(L10n.string("spendingBar.tapToExpand"))
+
+            if isExpanded {
+                VStack(alignment: .leading, spacing: 12) {
+                    Divider()
+
+                    if !subscriptions.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label(L10n.string("spendingBar.subscriptions"), systemImage: BillingItemType.subscription.systemImage)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            ForEach(subscriptions, id: \.persistentModelID) { item in
+                                if let formatted = item.formattedAmount {
+                                    HStack {
+                                        Text(item.name)
+                                            .font(.subheadline)
+                                        Spacer()
+                                        Text(formatted)
+                                            .font(.subheadline.monospacedDigit())
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                            Text(totalDisplayString(totals: subscriptionTotalByCurrency))
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                    }
+
+                    if !creditCards.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label(L10n.string("spendingBar.creditCards"), systemImage: BillingItemType.creditCard.systemImage)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            ForEach(creditCards, id: \.persistentModelID) { item in
+                                if let formatted = item.formattedAmount {
+                                    HStack {
+                                        Text(item.name)
+                                            .font(.subheadline)
+                                        Spacer()
+                                        Text(formatted)
+                                            .font(.subheadline.monospacedDigit())
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                            Text(totalDisplayString(totals: creditCardTotalByCurrency))
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .background(.bar)
     }
 }
 

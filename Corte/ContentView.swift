@@ -316,52 +316,30 @@ struct MonthlySpendingBarView: View {
             .accessibilityHint(L10n.string("spendingBar.tapToExpand"))
 
             if isExpanded {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
                     Divider()
 
                     if !subscriptions.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
+                        HStack {
                             Label(L10n.string("spendingBar.subscriptions"), systemImage: BillingItemType.subscription.systemImage)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(.secondary)
-                            ForEach(subscriptions, id: \.persistentModelID) { item in
-                                if let formatted = item.formattedAmount {
-                                    HStack {
-                                        Text(item.name)
-                                            .font(.subheadline)
-                                        Spacer()
-                                        Text(formatted)
-                                            .font(.subheadline.monospacedDigit())
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
+                            Spacer()
                             Text(totalDisplayString(totals: subscriptionTotalByCurrency))
                                 .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity, alignment: .trailing)
+                                .monospacedDigit()
                         }
                     }
 
                     if !creditCards.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
+                        HStack {
                             Label(L10n.string("spendingBar.creditCards"), systemImage: BillingItemType.creditCard.systemImage)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(.secondary)
-                            ForEach(creditCards, id: \.persistentModelID) { item in
-                                if let formatted = item.formattedAmount {
-                                    HStack {
-                                        Text(item.name)
-                                            .font(.subheadline)
-                                        Spacer()
-                                        Text(formatted)
-                                            .font(.subheadline.monospacedDigit())
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
+                            Spacer()
                             Text(totalDisplayString(totals: creditCardTotalByCurrency))
                                 .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity, alignment: .trailing)
+                                .monospacedDigit()
                         }
                     }
                 }

@@ -93,6 +93,13 @@
 "daysToGo.today" = "Hoy";
 "daysToGo.tomorrow" = "Mañana";
 
+/* Monthly spending bar */
+"spendingBar.title" = "Este mes";
+"spendingBar.total" = "Total";
+"spendingBar.subscriptions" = "Suscripciones";
+"spendingBar.creditCards" = "Tarjetas de crédito";
+"spendingBar.tapToExpand" = "Toca para ver desglose";
+
 /* Color names */
 "color.gainsboro" = "Gainsboro";
 "color.red" = "Rojo";

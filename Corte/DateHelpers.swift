@@ -7,6 +7,16 @@
 
 import Foundation
 
+/// Format a numeric amount with a given currency code for display.
+func formatAmount(_ amount: Double, currencyCode: String) -> String {
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .currency
+    formatter.currencyCode = currencyCode
+    formatter.maximumFractionDigits = 2
+    formatter.minimumFractionDigits = 0
+    return formatter.string(from: NSNumber(value: amount)) ?? "\(amount)"
+}
+
 /// Returns the next calendar date when the given day-of-month occurs (1–31).
 /// For days past the last day of the month (e.g. 31 in February), uses the last day of that month.
 func nextDate(forDayOfMonth day: Int, from reference: Date = Date()) -> Date {

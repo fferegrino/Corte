@@ -14,6 +14,7 @@ struct ContentView: View {
     /// When non-nil, the add-item sheet is presented for this type (credit card or subscription).
     @State private var addSheetType: BillingItemType?
     @State private var isSpendingBarExpanded = false
+    @State private var selectedItem: BillingItem?
 
     /// Items ordered by next due date (closest deadline first).
     private var itemsSortedByDeadline: [BillingItem] {
@@ -21,9 +22,13 @@ struct ContentView: View {
     }
 
     /// Items that contribute to "monthly spending": subscriptions with amount, and credit cards with non-stale amount.
-    private var itemsContributingToSpending: (subscriptions: [BillingItem], creditCards: [BillingItem]) {
+    private var itemsContributingToSpending:
+        (subscriptions: [BillingItem], creditCards: [BillingItem])
+    {
         let subs = items.filter { $0.type == .subscription && $0.amount != nil }
-        let cards = items.filter { $0.isCreditCard && $0.amount != nil && !$0.isAmountPossiblyStale }
+        let cards = items.filter {
+            $0.isCreditCard && $0.amount != nil && !$0.isAmountPossiblyStale
+        }
         return (subs, cards)
     }
 
@@ -33,53 +38,49 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationSplitView {
-            Group {
-                if items.isEmpty {
-                    EmptyBillingStateView(onAddWithType: { addSheetType = $0 })
-                } else {
-                    List {
-                        ForEach(itemsSortedByDeadline, id: \.persistentModelID)
-                        { item in
-                            NavigationLink {
-                                BillingItemDetailView(item: item)
+        NavigationStack {
+            ScrollView {
+                LazyVStack(spacing: 12) {
+                    if items.isEmpty {
+                        EmptyBillingStateView(onAddWithType: {
+                            addSheetType = $0
+                        })
+                    } else {
+                        ForEach(itemsSortedByDeadline) { item in
+                            Button {
+                                selectedItem = item
                             } label: {
                                 BillingItemRowView(item: item)
                             }
-                            .listRowBackground(item.displayColor.opacity(0.28))
-                            .listRowSeparator(.hidden)
                             .accessibilityLabel(
                                 "\(item.name), \(item.category), \(item.nextDueSummary), \(L10n.string("daysToGo")) \(item.daysToGoDisplayText)"
                             )
                         }
-                        .onDelete(perform: deleteItems)
                     }
-                    .listSectionSpacing(.compact)
-                    .accessibilityLabel(L10n.string("billing.list.a11y"))
                 }
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if hasAnySpendingToShow {
-                    MonthlySpendingBarView(
-                        subscriptions: itemsContributingToSpending.subscriptions,
-                        creditCards: itemsContributingToSpending.creditCards,
-                        isExpanded: $isSpendingBarExpanded
-                    )
-                }
-            }
-            .navigationTitle(L10n.string("billing.title"))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
             .toolbar {
                 ToolbarItem {
                     Menu {
                         Button {
                             addSheetType = .subscription
                         } label: {
-                            Label(L10n.string("type.subscription"), systemImage: BillingItemType.subscription.systemImage)
+                            Label(
+                                L10n.string("type.subscription"),
+                                systemImage: BillingItemType.subscription
+                                    .systemImage
+                            )
                         }
                         Button {
                             addSheetType = .creditCard
                         } label: {
-                            Label(L10n.string("type.creditCard"), systemImage: BillingItemType.creditCard.systemImage)
+                            Label(
+                                L10n.string("type.creditCard"),
+                                systemImage: BillingItemType.creditCard
+                                    .systemImage
+                            )
                         }
                     } label: {
                         Label(L10n.string("addItem"), systemImage: "plus")
@@ -87,19 +88,78 @@ struct ContentView: View {
                     .accessibilityLabel(L10n.string("addItem.a11y"))
                 }
             }
-            .sheet(item: $addSheetType) { type in
-                BillingItemFormView(item: nil, initialItemType: type)
-            }
-            .onAppear {
-                backfillStableIdsIfNeeded(items: items)
-                Task {
-                    await BillingNotificationService.scheduleNextMonthIfNeeded(items: items)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if hasAnySpendingToShow {
+                    MonthlySpendingBarView(
+                        subscriptions: itemsContributingToSpending
+                            .subscriptions,
+                        creditCards: itemsContributingToSpending.creditCards,
+                        isExpanded: $isSpendingBarExpanded
+                    )
                 }
             }
-        } detail: {
-            Text(L10n.string("selectItem"))
-                .foregroundStyle(.secondary)
         }
+        // NavigationSplitView {
+        //     Group {
+        //         if items.isEmpty {
+        //             EmptyBillingStateView(onAddWithType: { addSheetType = $0 })
+        //         } else {
+        //             List {
+        //                 ForEach(itemsSortedByDeadline, id: \.persistentModelID)
+        //                 { item in
+        //                     NavigationLink {
+        //            } label: {
+        //                Label(L10n.string("addItem"), systemImage: "plus")
+        //            }
+        //            .accessibilityLabel(L10n.string("addItem.a11y"))
+        //                     } label: {
+        //                         BillingItemRowView(item: item)
+        //                     }
+        //                     .listRowBackground(item.displayColor.opacity(0.28))
+        //                     .listRowSeparator(.hidden)
+        //                     .accessibilityLabel(
+        //                         "\(item.name), \(item.category), \(item.nextDueSummary), \(L10n.string("daysToGo")) \(item.daysToGoDisplayText)"
+        //                     )
+        //                 }
+        //                 .onDelete(perform: deleteItems)
+        //             }
+        //             .listSectionSpacing(.compact)
+        //             .accessibilityLabel(L10n.string("billing.list.a11y"))
+        //         }
+        //     }
+        //     .navigationTitle(L10n.string("billing.title"))
+        //     .toolbar {
+        //         ToolbarItem {
+        //             Menu {
+        //                 Button {
+        //                     addSheetType = .subscription
+        //                 } label: {
+        //                     Label(L10n.string("type.subscription"), systemImage: BillingItemType.subscription.systemImage)
+        //                 }
+        //                 Button {
+        //                     addSheetType = .creditCard
+        //                 } label: {
+        //                     Label(L10n.string("type.creditCard"), systemImage: BillingItemType.creditCard.systemImage)
+        //                 }
+        //             } label: {
+        //                 Label(L10n.string("addItem"), systemImage: "plus")
+        //             }
+        //             .accessibilityLabel(L10n.string("addItem.a11y"))
+        //         }
+        //     }
+        //     .sheet(item: $addSheetType) { type in
+        //         BillingItemFormView(item: nil, initialItemType: type)
+        //     }
+        //     .onAppear {
+        //         backfillStableIdsIfNeeded(items: items)
+        //         Task {
+        //             await BillingNotificationService.scheduleNextMonthIfNeeded(items: items)
+        //         }
+        //     }
+        // } detail: {
+        //     Text(L10n.string("selectItem"))
+        //         .foregroundStyle(.secondary)
+        // }
     }
 
     /// Assigns stableId to any item that doesn't have one (e.g. created before stableId existed), then saves.
@@ -117,7 +177,9 @@ struct ContentView: View {
             let sorted = itemsSortedByDeadline
             for index in offsets {
                 let itemToDelete = sorted[index]
-                BillingNotificationService.removePendingNotifications(for: itemToDelete)
+                BillingNotificationService.removePendingNotifications(
+                    for: itemToDelete
+                )
                 modelContext.delete(itemToDelete)
             }
         }
@@ -139,12 +201,18 @@ struct EmptyBillingStateView: View {
                 Button {
                     onAddWithType(.subscription)
                 } label: {
-                    Label(L10n.string("type.subscription"), systemImage: BillingItemType.subscription.systemImage)
+                    Label(
+                        L10n.string("type.subscription"),
+                        systemImage: BillingItemType.subscription.systemImage
+                    )
                 }
                 Button {
                     onAddWithType(.creditCard)
                 } label: {
-                    Label(L10n.string("type.creditCard"), systemImage: BillingItemType.creditCard.systemImage)
+                    Label(
+                        L10n.string("type.creditCard"),
+                        systemImage: BillingItemType.creditCard.systemImage
+                    )
                 }
             } label: {
                 Text(L10n.string("addItem"))
@@ -183,6 +251,7 @@ struct UpcomingEventRowView: View {
 
 struct BillingItemRowView: View {
     let item: BillingItem
+    @Environment(\.colorScheme) private var colorScheme
 
     /// Bolder when the deadline is closer.
     private var deadlineFontWeight: Font.Weight {
@@ -194,39 +263,60 @@ struct BillingItemRowView: View {
         }
     }
 
+    private var backgroundColor: Color {
+
+        if colorScheme == .dark { return item.displayColor.darker(by: 0.7) }
+        return item.displayColor
+    }
+
+    private var fontColor: Color {
+        if colorScheme == .dark { return item.displayColor.lighter(by: 0.7) }
+        return item.displayColor.darker(by: 0.7)
+    }
+
     var body: some View {
         HStack(spacing: 10) {
 
             Image(systemName: item.type.systemImage)
-                .foregroundStyle(item.displayColor)
+                .foregroundStyle(fontColor)
             Text(item.name)
                 .font(.headline)
+                .foregroundColor(fontColor)
             Spacer()
 
             if let formatted = item.formattedAmount {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text(item.daysToGoDisplayText)
-                        .font(.subheadline.weight(deadlineFontWeight))
-                        .foregroundStyle(.secondary)
+                        .font(.body.weight(deadlineFontWeight))
+                        .foregroundStyle(fontColor)
 
                     HStack(spacing: 4) {
                         if item.isAmountPossiblyStale {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .font(.caption2)
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(fontColor)
                         }
                         Text(formatted)
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(fontColor)
                     }
                 }
 
             } else {
                 Text(item.daysToGoDisplayText)
-                    .font(.subheadline.weight(deadlineFontWeight))
-                    .foregroundStyle(.secondary)
+                    .font(.body.weight(deadlineFontWeight))
+                    .foregroundStyle(fontColor)
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(backgroundColor)
+                .shadow(color: .black.opacity(0.12), radius: 4, x: 0, y: 2)
+        )
     }
 }
 
@@ -238,7 +328,8 @@ struct MonthlySpendingBarView: View {
     @Binding var isExpanded: Bool
 
     /// Total per currency: [currencyCode: amount].
-    private func totalByCurrency(from items: [BillingItem]) -> [String: Double] {
+    private func totalByCurrency(from items: [BillingItem]) -> [String: Double]
+    {
         var result: [String: Double] = [:]
         let code = BillingCurrency.defaultForRegion.rawValue
         for item in items {
@@ -259,7 +350,9 @@ struct MonthlySpendingBarView: View {
 
     /// All currencies that appear in either subscriptions or credit cards, sorted.
     private var allCurrencies: [String] {
-        let keys = Set(subscriptionTotalByCurrency.keys).union(creditCardTotalByCurrency.keys)
+        let keys = Set(subscriptionTotalByCurrency.keys).union(
+            creditCardTotalByCurrency.keys
+        )
         return keys.sorted()
     }
 
@@ -303,9 +396,11 @@ struct MonthlySpendingBarView: View {
                             .font(.headline)
                     }
                     Spacer()
-                    Image(systemName: isExpanded ? "chevron.down" : "chevron.up")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    Image(
+                        systemName: isExpanded ? "chevron.down" : "chevron.up"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -321,25 +416,41 @@ struct MonthlySpendingBarView: View {
 
                     if !subscriptions.isEmpty {
                         HStack {
-                            Label(L10n.string("spendingBar.subscriptions"), systemImage: BillingItemType.subscription.systemImage)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.secondary)
+                            Label(
+                                L10n.string("spendingBar.subscriptions"),
+                                systemImage: BillingItemType.subscription
+                                    .systemImage
+                            )
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
                             Spacer()
-                            Text(totalDisplayString(totals: subscriptionTotalByCurrency))
-                                .font(.subheadline.weight(.semibold))
-                                .monospacedDigit()
+                            Text(
+                                totalDisplayString(
+                                    totals: subscriptionTotalByCurrency
+                                )
+                            )
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
                         }
                     }
 
                     if !creditCards.isEmpty {
                         HStack {
-                            Label(L10n.string("spendingBar.creditCards"), systemImage: BillingItemType.creditCard.systemImage)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.secondary)
+                            Label(
+                                L10n.string("spendingBar.creditCards"),
+                                systemImage: BillingItemType.creditCard
+                                    .systemImage
+                            )
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
                             Spacer()
-                            Text(totalDisplayString(totals: creditCardTotalByCurrency))
-                                .font(.subheadline.weight(.semibold))
-                                .monospacedDigit()
+                            Text(
+                                totalDisplayString(
+                                    totals: creditCardTotalByCurrency
+                                )
+                            )
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
                         }
                     }
                 }
